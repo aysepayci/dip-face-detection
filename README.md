@@ -72,8 +72,9 @@ Tüm komutlar repo kök klasöründen çalıştırılır. Sabit ayarlar `src/con
 |---|---|---|
 | 0 | `python src/prepare_data.py --check` | `data/raw_originals` → uzun kenar 1600 px; mevcut `data/images` ile karşılaştırır (`--check` olmadan çalıştırılırsa `data/images`'ı yeniden üretir) |
 | 1 | `python src/run_enhance.py` | 3 iyileştirme yöntemini uygular (`data/enhanced/`), ölçümleri `results/tables/`, şekilleri `results/figures/` klasörüne yazar |
-| 2 | _(eklenecek)_ | Haar ve YOLO'yu 4 koşulda çalıştırır |
-| 3 | _(eklenecek)_ | IoU ≥ 0.50 ile değerlendirme ve metrik tabloları |
+| 2a | `python src/detect_haar.py` | Haar Cascade ile ham görsellerde tespit → `results/boxes/haar_raw.json`, çizili görseller `results/vis/haar/raw/` (`--show`: pencerede göster, `--save-crops`: yüzleri kırp) |
+| 2b | `python src/detect.py --json-path results/boxes/yolo_raw.json` | YOLO ile ham görsellerde tespit → `results/boxes/yolo_raw.json`, çizili görseller `results/vis/yolo/` |
+| 3 | `python src/evaluate.py` | `results/boxes/` içindeki tüm JSON'ları IoU ≥ 0.50 ile değerlendirir: Precision, Recall, F1, MAE, ort. IoU, süre → `results/tables/detection_*.csv`, `results/figures/detection_*.png` |
 
 Deney notları ve gözlemler: `results/NOTES.md`
 

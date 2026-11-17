@@ -1,0 +1,5 @@
+run,category,n_images,n_gt,n_pred,TP,FP,FN,precision,recall,f1,mae,mean_iou_tp,mean_time_ms
+haar_raw,normal,7,22,23,18,5,4,0.7826,0.8182,0.8,0.4286,0.7442,150.22
+haar_raw,low,5,12,10,8,2,4,0.8,0.6667,0.7273,1.2,0.7257,107.37
+haar_raw,small,7,18,24,17,7,1,0.7083,0.9444,0.8095,1.1429,0.7171,240.69
+haar_raw,all,19,52,57,43,14,9,0.7544,0.8269,0.789,0.8947,0.73,172.27
