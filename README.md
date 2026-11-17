@@ -13,7 +13,8 @@ Dijital Görüntü İşleme dersi proje ödevi. Klasik bir yüz dedektörü (Haa
 ```
 data/
   images/               # Deneyde kullanılan görseller (uzun kenar 1600 px)
-  annotations.csv        # Referans kutular (makesense.ai export, piksel koordinatı)
+  enhanced/             # İyileştirilmiş görseller: bc/, he/, clahe/ (run_enhance.py üretir)
+  annotation.csv         # Referans kutular (makesense.ai export, piksel koordinatı)
   image_info.csv        # Görsel bazında bilgiler (kategori, boyut, parlaklık, yüz sayısı...)
 models/
   haarcascade_frontalface_default.xml
@@ -65,7 +66,15 @@ pip install -r requirements.txt
 
 ## Çalıştırma
 
-_(Kod yazıldıkça doldurulacak.)_
+Tüm komutlar repo kök klasöründen çalıştırılır. Sabit ayarlar `src/config.py` dosyasındadır.
+
+| Adım | Komut | Ne yapar |
+|---|---|---|
+| 1 | `python src/run_enhance.py` | 3 iyileştirme yöntemini uygular (`data/enhanced/`), ölçümleri `results/tables/`, şekilleri `results/figures/` klasörüne yazar |
+| 2 | _(eklenecek)_ | Haar ve YOLO'yu 4 koşulda çalıştırır |
+| 3 | _(eklenecek)_ | IoU ≥ 0.50 ile değerlendirme ve metrik tabloları |
+
+Deney notları ve gözlemler: `results/NOTES.md`
 
 ## Yapay zekâ kullanım beyanı
 
