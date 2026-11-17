@@ -70,6 +70,7 @@ Tüm komutlar repo kök klasöründen çalıştırılır. Sabit ayarlar `src/con
 
 | Adım | Komut | Ne yapar |
 |---|---|---|
+| 0 | `python src/prepare_data.py --check` | `data/raw_originals` → uzun kenar 1600 px; mevcut `data/images` ile karşılaştırır (`--check` olmadan çalıştırılırsa `data/images`'ı yeniden üretir) |
 | 1 | `python src/run_enhance.py` | 3 iyileştirme yöntemini uygular (`data/enhanced/`), ölçümleri `results/tables/`, şekilleri `results/figures/` klasörüne yazar |
 | 2 | _(eklenecek)_ | Haar ve YOLO'yu 4 koşulda çalıştırır |
 | 3 | _(eklenecek)_ | IoU ≥ 0.50 ile değerlendirme ve metrik tabloları |

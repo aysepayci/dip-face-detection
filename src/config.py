@@ -6,12 +6,18 @@ from pathlib import Path
 
 # ---- Klasörler ----
 ROOT = Path(__file__).resolve().parents[1]
+RAW_ORIGINALS_DIR = ROOT / "data" / "raw_originals"
 IMAGES_DIR = ROOT / "data" / "images"
 ENHANCED_DIR = ROOT / "data" / "enhanced"
 ANNOTATIONS = ROOT / "data" / "annotation.csv"
 IMAGE_INFO = ROOT / "data" / "image_info.csv"
 MODELS_DIR = ROOT / "models"
 RESULTS_DIR = ROOT / "results"
+
+# ---- Ön işleme (boyut standardizasyonu) ----
+# Tüm görüntüler uzun kenar en fazla 1600 px olacak şekilde küçültülür (büyütme yapılmaz).
+MAX_SIDE = 1600
+JPEG_QUALITY = 95
 
 # ---- Görüntü iyileştirme ----
 # Parlaklık/kontrast: çıkış = clip(alpha * giriş + beta)

@@ -4,6 +4,20 @@ Her adımın ne yaptığı, sonuçları ve gözlemleri burada tutulur. Word belg
 
 ---
 
+## Adım 0 – Ön işleme: boyut standardizasyonu
+
+**Kod:** `src/preprocess.py` (`resize_max_side`), `src/prepare_data.py`
+**Komut:** `python src/prepare_data.py --check`
+
+- Orijinaller `data/raw_originals/` klasöründe (değiştirilmeden saklanıyor).
+- Uzun kenarı 1600 px'ten büyük olan 11 görüntü `cv2.INTER_AREA` ile küçültüldü; diğer 8 görüntünün boyutu değişmedi. Kırpma yok, büyütme yok.
+- **Ölçüm:** 19 görüntünün hiçbirinde ortalama parlaklık 0.01'den fazla değişmedi (gri tonlama, 0–255). Parlaklık standart sapması (global kontrast) en fazla ≈1.5 birim değişti (small_02: 58.0 → 56.5; ince ayrıntıların ortalanmasından).
+- `--check` çıktısı: script'in ürettiği görüntülerin boyutları `data/images` ile 19/19 birebir aynı → etiketler geçerli. Piksel farkı ortalama ≤1.65; bunun nedeni `data/images`'ın JPEG (kalite 95) olarak kaydedilmiş olması.
+- **Neden "ham" sayılır:** Deneydeki "ham" koşulu, *iyileştirme uygulanmamış* demektir. Boyut standardizasyonu dört koşulun (ham, B/C, HE, CLAHE) hepsinden önce yapılan ortak bir adımdır; deneyin değişkeni değildir ve parlaklık dağılımını değiştirmez (yukarıdaki ölçüm).
+- **Canlı gösterim:** Hocanın vereceği görsele de aynı `resize_max_side` fonksiyonu uygulanacak.
+
+---
+
 ## Adım 1 – Görüntü iyileştirme (17.11.2026)
 
 **Komut:** `python src/run_enhance.py`
