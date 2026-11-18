@@ -11,8 +11,17 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Ultralytics otomatik çıktıları
+# Ultralytics automatic outputs
 runs/
 
-#Data
-data/
+# Data: photos are NOT in git (privacy); labels and image statistics are
+data/*
+!data/annotation.csv
+!data/image_info.csv
+
+# Live demo outputs (images from others, not part of the dataset)
+results/demo/
+
+# Generated images with boxes (recreate with detect.py / evaluate.py)
+results/vis/
+results/cropped_faces/

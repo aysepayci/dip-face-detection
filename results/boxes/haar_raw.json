@@ -1,14 +1,35 @@
 {
+  "_meta": {
+    "detector": "haar",
+    "condition": "raw",
+    "params": {
+      "model": "haarcascade_frontalface_default.xml",
+      "scaleFactor": 1.1,
+      "minNeighbors": 5,
+      "minSize": [
+        24,
+        24
+      ],
+      "opencv": "4.10.0"
+    },
+    "machine": {
+      "platform": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+      "python": "3.14.3"
+    },
+    "warmup_runs": 1,
+    "time_definition": "BGR image in memory -> final boxes (no disk I/O, no drawing)"
+  },
   "low_01.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\low_01.jpg",
+    "image_path": "data\\images\\low_01.jpg",
     "num_faces": 0,
-    "time_ms": 210.12,
+    "time_ms": 34.1,
     "detections": []
   },
   "low_02.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\low_02.jpg",
+    "image_path": "data\\images\\low_02.jpg",
     "num_faces": 1,
-    "time_ms": 89.03,
+    "time_ms": 62.94,
     "detections": [
       {
         "bbox_xyxy": [
@@ -17,36 +38,15 @@
           988,
           916
         ],
-        "bbox_xywh": [
-          565,
-          493,
-          423,
-          423
-        ],
         "confidence": 1.0
       }
     ]
   },
   "low_03.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\low_03.jpg",
+    "image_path": "data\\images\\low_03.jpg",
     "num_faces": 3,
-    "time_ms": 67.96,
+    "time_ms": 44.0,
     "detections": [
-      {
-        "bbox_xyxy": [
-          687,
-          754,
-          936,
-          1003
-        ],
-        "bbox_xywh": [
-          687,
-          754,
-          249,
-          249
-        ],
-        "confidence": 1.0
-      },
       {
         "bbox_xyxy": [
           156,
@@ -54,11 +54,14 @@
           631,
           906
         ],
-        "bbox_xywh": [
-          156,
-          431,
-          475,
-          475
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          687,
+          754,
+          936,
+          1003
         ],
         "confidence": 1.0
       },
@@ -69,20 +72,14 @@
           967,
           843
         ],
-        "bbox_xywh": [
-          560,
-          436,
-          407,
-          407
-        ],
         "confidence": 1.0
       }
     ]
   },
   "low_04.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\low_04.jpg",
+    "image_path": "data\\images\\low_04.jpg",
     "num_faces": 3,
-    "time_ms": 77.8,
+    "time_ms": 60.9,
     "detections": [
       {
         "bbox_xyxy": [
@@ -90,12 +87,6 @@
           715,
           391,
           799
-        ],
-        "bbox_xywh": [
-          307,
-          715,
-          84,
-          84
         ],
         "confidence": 1.0
       },
@@ -106,12 +97,6 @@
           532,
           788
         ],
-        "bbox_xywh": [
-          434,
-          690,
-          98,
-          98
-        ],
         "confidence": 1.0
       },
       {
@@ -121,36 +106,15 @@
           468,
           688
         ],
-        "bbox_xywh": [
-          376,
-          596,
-          92,
-          92
-        ],
         "confidence": 1.0
       }
     ]
   },
   "low_05.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\low_05.jpg",
+    "image_path": "data\\images\\low_05.jpg",
     "num_faces": 3,
-    "time_ms": 91.93,
+    "time_ms": 73.97,
     "detections": [
-      {
-        "bbox_xyxy": [
-          1116,
-          679,
-          1177,
-          740
-        ],
-        "bbox_xywh": [
-          1116,
-          679,
-          61,
-          61
-        ],
-        "confidence": 1.0
-      },
       {
         "bbox_xyxy": [
           635,
@@ -158,11 +122,14 @@
           1063,
           836
         ],
-        "bbox_xywh": [
-          635,
-          408,
-          428,
-          428
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          1116,
+          679,
+          1177,
+          740
         ],
         "confidence": 1.0
       },
@@ -173,33 +140,30 @@
           485,
           940
         ],
-        "bbox_xywh": [
-          223,
-          678,
-          262,
-          262
-        ],
         "confidence": 1.0
       }
     ]
   },
   "normal_01.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\normal_01.jpg",
+    "image_path": "data\\images\\normal_01.jpg",
     "num_faces": 4,
-    "time_ms": 183.35,
+    "time_ms": 126.9,
     "detections": [
+      {
+        "bbox_xyxy": [
+          129,
+          644,
+          400,
+          915
+        ],
+        "confidence": 1.0
+      },
       {
         "bbox_xyxy": [
           795,
           627,
           1196,
           1028
-        ],
-        "bbox_xywh": [
-          795,
-          627,
-          401,
-          401
         ],
         "confidence": 1.0
       },
@@ -210,27 +174,6 @@
           595,
           949
         ],
-        "bbox_xywh": [
-          381,
-          735,
-          214,
-          214
-        ],
-        "confidence": 1.0
-      },
-      {
-        "bbox_xyxy": [
-          129,
-          644,
-          400,
-          915
-        ],
-        "bbox_xywh": [
-          129,
-          644,
-          271,
-          271
-        ],
         "confidence": 1.0
       },
       {
@@ -240,20 +183,14 @@
           187,
           1195
         ],
-        "bbox_xywh": [
-          96,
-          1104,
-          91,
-          91
-        ],
         "confidence": 1.0
       }
     ]
   },
   "normal_02.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\normal_02.jpg",
+    "image_path": "data\\images\\normal_02.jpg",
     "num_faces": 2,
-    "time_ms": 142.64,
+    "time_ms": 108.38,
     "detections": [
       {
         "bbox_xyxy": [
@@ -261,12 +198,6 @@
           429,
           775,
           904
-        ],
-        "bbox_xywh": [
-          300,
-          429,
-          475,
-          475
         ],
         "confidence": 1.0
       },
@@ -277,36 +208,15 @@
           1187,
           889
         ],
-        "bbox_xywh": [
-          703,
-          405,
-          484,
-          484
-        ],
         "confidence": 1.0
       }
     ]
   },
   "normal_03.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\normal_03.jpg",
+    "image_path": "data\\images\\normal_03.jpg",
     "num_faces": 3,
-    "time_ms": 167.19,
+    "time_ms": 112.13,
     "detections": [
-      {
-        "bbox_xyxy": [
-          824,
-          496,
-          1073,
-          745
-        ],
-        "bbox_xywh": [
-          824,
-          496,
-          249,
-          249
-        ],
-        "confidence": 1.0
-      },
       {
         "bbox_xyxy": [
           1124,
@@ -314,11 +224,14 @@
           1374,
           759
         ],
-        "bbox_xywh": [
-          1124,
-          509,
-          250,
-          250
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          824,
+          496,
+          1073,
+          745
         ],
         "confidence": 1.0
       },
@@ -329,20 +242,14 @@
           1041,
           826
         ],
-        "bbox_xywh": [
-          987,
-          772,
-          54,
-          54
-        ],
         "confidence": 1.0
       }
     ]
   },
   "normal_04.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\normal_04.jpg",
+    "image_path": "data\\images\\normal_04.jpg",
     "num_faces": 3,
-    "time_ms": 103.9,
+    "time_ms": 81.39,
     "detections": [
       {
         "bbox_xyxy": [
@@ -350,12 +257,6 @@
           175,
           629,
           618
-        ],
-        "bbox_xywh": [
-          186,
-          175,
-          443,
-          443
         ],
         "confidence": 1.0
       },
@@ -366,12 +267,6 @@
           888,
           648
         ],
-        "bbox_xywh": [
-          610,
-          370,
-          278,
-          278
-        ],
         "confidence": 1.0
       },
       {
@@ -381,36 +276,15 @@
           1152,
           632
         ],
-        "bbox_xywh": [
-          881,
-          361,
-          271,
-          271
-        ],
         "confidence": 1.0
       }
     ]
   },
   "normal_05.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\normal_05.jpg",
+    "image_path": "data\\images\\normal_05.jpg",
     "num_faces": 4,
-    "time_ms": 144.4,
+    "time_ms": 98.15,
     "detections": [
-      {
-        "bbox_xyxy": [
-          618,
-          167,
-          822,
-          371
-        ],
-        "bbox_xywh": [
-          618,
-          167,
-          204,
-          204
-        ],
-        "confidence": 1.0
-      },
       {
         "bbox_xyxy": [
           836,
@@ -418,26 +292,14 @@
           1003,
           398
         ],
-        "bbox_xywh": [
-          836,
-          231,
-          167,
-          167
-        ],
         "confidence": 1.0
       },
       {
         "bbox_xyxy": [
-          15,
-          178,
-          439,
-          602
-        ],
-        "bbox_xywh": [
-          15,
-          178,
-          424,
-          424
+          618,
+          167,
+          822,
+          371
         ],
         "confidence": 1.0
       },
@@ -448,20 +310,23 @@
           624,
           413
         ],
-        "bbox_xywh": [
-          388,
-          177,
-          236,
-          236
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          15,
+          178,
+          439,
+          602
         ],
         "confidence": 1.0
       }
     ]
   },
   "normal_06.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\normal_06.jpg",
+    "image_path": "data\\images\\normal_06.jpg",
     "num_faces": 2,
-    "time_ms": 148.01,
+    "time_ms": 100.49,
     "detections": [
       {
         "bbox_xyxy": [
@@ -469,12 +334,6 @@
           296,
           816,
           739
-        ],
-        "bbox_xywh": [
-          373,
-          296,
-          443,
-          443
         ],
         "confidence": 1.0
       },
@@ -485,20 +344,14 @@
           1389,
           538
         ],
-        "bbox_xywh": [
-          1364,
-          513,
-          25,
-          25
-        ],
         "confidence": 1.0
       }
     ]
   },
   "normal_07.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\normal_07.jpg",
+    "image_path": "data\\images\\normal_07.jpg",
     "num_faces": 5,
-    "time_ms": 162.02,
+    "time_ms": 111.43,
     "detections": [
       {
         "bbox_xyxy": [
@@ -506,12 +359,6 @@
           547,
           829,
           687
-        ],
-        "bbox_xywh": [
-          689,
-          547,
-          140,
-          140
         ],
         "confidence": 1.0
       },
@@ -522,12 +369,6 @@
           389,
           740
         ],
-        "bbox_xywh": [
-          190,
-          541,
-          199,
-          199
-        ],
         "confidence": 1.0
       },
       {
@@ -537,12 +378,6 @@
           312,
           1085
         ],
-        "bbox_xywh": [
-          178,
-          951,
-          134,
-          134
-        ],
         "confidence": 1.0
       },
       {
@@ -551,12 +386,6 @@
           625,
           653,
           765
-        ],
-        "bbox_xywh": [
-          513,
-          625,
-          140,
-          140
         ],
         "confidence": 1.0
       },
@@ -567,20 +396,14 @@
           904,
           684
         ],
-        "bbox_xywh": [
-          849,
-          629,
-          55,
-          55
-        ],
         "confidence": 1.0
       }
     ]
   },
   "small_01.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\small_01.jpg",
+    "image_path": "data\\images\\small_01.jpg",
     "num_faces": 3,
-    "time_ms": 100.17,
+    "time_ms": 89.0,
     "detections": [
       {
         "bbox_xyxy": [
@@ -588,12 +411,6 @@
           919,
           576,
           949
-        ],
-        "bbox_xywh": [
-          546,
-          919,
-          30,
-          30
         ],
         "confidence": 1.0
       },
@@ -604,12 +421,6 @@
           530,
           963
         ],
-        "bbox_xywh": [
-          501,
-          934,
-          29,
-          29
-        ],
         "confidence": 1.0
       },
       {
@@ -619,20 +430,14 @@
           619,
           960
         ],
-        "bbox_xywh": [
-          588,
-          929,
-          31,
-          31
-        ],
         "confidence": 1.0
       }
     ]
   },
   "small_02.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\small_02.jpg",
+    "image_path": "data\\images\\small_02.jpg",
     "num_faces": 3,
-    "time_ms": 389.33,
+    "time_ms": 270.88,
     "detections": [
       {
         "bbox_xyxy": [
@@ -640,12 +445,6 @@
           744,
           596,
           803
-        ],
-        "bbox_xywh": [
-          537,
-          744,
-          59,
-          59
         ],
         "confidence": 1.0
       },
@@ -656,12 +455,6 @@
           650,
           822
         ],
-        "bbox_xywh": [
-          591,
-          763,
-          59,
-          59
-        ],
         "confidence": 1.0
       },
       {
@@ -671,48 +464,21 @@
           393,
           154
         ],
-        "bbox_xywh": [
-          333,
-          94,
-          60,
-          60
-        ],
         "confidence": 1.0
       }
     ]
   },
   "small_03.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\small_03.jpg",
+    "image_path": "data\\images\\small_03.jpg",
     "num_faces": 3,
-    "time_ms": 269.5,
+    "time_ms": 223.23,
     "detections": [
-      {
-        "bbox_xyxy": [
-          791,
-          204,
-          872,
-          285
-        ],
-        "bbox_xywh": [
-          791,
-          204,
-          81,
-          81
-        ],
-        "confidence": 1.0
-      },
       {
         "bbox_xyxy": [
           587,
           850,
           638,
           901
-        ],
-        "bbox_xywh": [
-          587,
-          850,
-          51,
-          51
         ],
         "confidence": 1.0
       },
@@ -723,20 +489,23 @@
           666,
           901
         ],
-        "bbox_xywh": [
-          617,
-          852,
-          49,
-          49
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          791,
+          204,
+          872,
+          285
         ],
         "confidence": 1.0
       }
     ]
   },
   "small_04.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\small_04.jpg",
+    "image_path": "data\\images\\small_04.jpg",
     "num_faces": 2,
-    "time_ms": 159.05,
+    "time_ms": 102.48,
     "detections": [
       {
         "bbox_xyxy": [
@@ -744,12 +513,6 @@
           636,
           689,
           672
-        ],
-        "bbox_xywh": [
-          653,
-          636,
-          36,
-          36
         ],
         "confidence": 1.0
       },
@@ -760,33 +523,30 @@
           835,
           688
         ],
-        "bbox_xywh": [
-          799,
-          652,
-          36,
-          36
-        ],
         "confidence": 1.0
       }
     ]
   },
   "small_05.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\small_05.jpg",
+    "image_path": "data\\images\\small_05.jpg",
     "num_faces": 4,
-    "time_ms": 331.96,
+    "time_ms": 270.7,
     "detections": [
+      {
+        "bbox_xyxy": [
+          549,
+          156,
+          615,
+          222
+        ],
+        "confidence": 1.0
+      },
       {
         "bbox_xyxy": [
           817,
           489,
           851,
           523
-        ],
-        "bbox_xywh": [
-          817,
-          489,
-          34,
-          34
         ],
         "confidence": 1.0
       },
@@ -797,12 +557,6 @@
           638,
           540
         ],
-        "bbox_xywh": [
-          604,
-          506,
-          34,
-          34
-        ],
         "confidence": 1.0
       },
       {
@@ -812,35 +566,14 @@
           451,
           541
         ],
-        "bbox_xywh": [
-          407,
-          497,
-          44,
-          44
-        ],
-        "confidence": 1.0
-      },
-      {
-        "bbox_xyxy": [
-          549,
-          156,
-          615,
-          222
-        ],
-        "bbox_xywh": [
-          549,
-          156,
-          66,
-          66
-        ],
         "confidence": 1.0
       }
     ]
   },
   "small_06.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\small_06.jpg",
+    "image_path": "data\\images\\small_06.jpg",
     "num_faces": 7,
-    "time_ms": 280.56,
+    "time_ms": 194.19,
     "detections": [
       {
         "bbox_xyxy": [
@@ -848,12 +581,6 @@
           686,
           707,
           748
-        ],
-        "bbox_xywh": [
-          645,
-          686,
-          62,
-          62
         ],
         "confidence": 1.0
       },
@@ -864,12 +591,6 @@
           453,
           756
         ],
-        "bbox_xywh": [
-          393,
-          696,
-          60,
-          60
-        ],
         "confidence": 1.0
       },
       {
@@ -878,27 +599,6 @@
           705,
           573,
           765
-        ],
-        "bbox_xywh": [
-          513,
-          705,
-          60,
-          60
-        ],
-        "confidence": 1.0
-      },
-      {
-        "bbox_xyxy": [
-          865,
-          1245,
-          937,
-          1317
-        ],
-        "bbox_xywh": [
-          865,
-          1245,
-          72,
-          72
         ],
         "confidence": 1.0
       },
@@ -909,12 +609,6 @@
           746,
           823
         ],
-        "bbox_xywh": [
-          689,
-          766,
-          57,
-          57
-        ],
         "confidence": 1.0
       },
       {
@@ -923,12 +617,6 @@
           257,
           575,
           396
-        ],
-        "bbox_xywh": [
-          436,
-          257,
-          139,
-          139
         ],
         "confidence": 1.0
       },
@@ -939,20 +627,23 @@
           133,
           985
         ],
-        "bbox_xywh": [
-          23,
-          875,
-          110,
-          110
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          865,
+          1245,
+          937,
+          1317
         ],
         "confidence": 1.0
       }
     ]
   },
   "small_07.jpg": {
-    "image_path": "C:\\Users\\user\\PycharmProjects\\pythonProject3\\dip-face-detection\\data\\images\\small_07.jpg",
+    "image_path": "data\\images\\small_07.jpg",
     "num_faces": 2,
-    "time_ms": 154.26,
+    "time_ms": 101.11,
     "detections": [
       {
         "bbox_xyxy": [
@@ -960,12 +651,6 @@
           695,
           647,
           740
-        ],
-        "bbox_xywh": [
-          602,
-          695,
-          45,
-          45
         ],
         "confidence": 1.0
       },
@@ -975,12 +660,6 @@
           714,
           580,
           763
-        ],
-        "bbox_xywh": [
-          531,
-          714,
-          49,
-          49
         ],
         "confidence": 1.0
       }

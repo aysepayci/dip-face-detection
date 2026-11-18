@@ -1,83 +1,154 @@
-# Zorlu Görüntüleme Koşullarında Yüz Tespiti: Haar Cascade vs YOLO
+# Face Detection under Challenging Imaging Conditions: Haar Cascade vs YOLO
 
-Dijital Görüntü İşleme dersi proje ödevi. Klasik bir yüz dedektörü (Haar Cascade / Viola–Jones) ile yüz için eğitilmiş bir YOLO modeli; ham, parlaklık/kontrast ayarlı, histogram eşitlenmiş ve CLAHE uygulanmış görüntülerde karşılaştırılır.
+Digital Image Processing course project (Düzce University). A classical face detector
+(Haar Cascade / Viola–Jones) and a YOLO model trained for faces are compared on our own
+photos under normal light, low light and small faces, on raw images and after three
+enhancement methods (brightness/contrast, histogram equalisation, CLAHE).
 
+Report: `docs/DIP_Face_Detection_Report.docx`
 
-## Grup üyeleri
+## Group members
 
-| Öğrenci No | Ad Soyad |
+| Student No | Name | Main contribution |
+|---|---|---|
+| [ ] | [ ] | [ ] |
+| [ ] | Ayşe Paycı | [ ] |
+| [ ] | [ ] | [ ] |
 
-
-## Klasör yapısı
+## Folder structure
 
 ```
 data/
-  images/               # Deneyde kullanılan görseller (uzun kenar 1600 px)
-  enhanced/             # İyileştirilmiş görseller: bc/, he/, clahe/ (run_enhance.py üretir)
-  annotation.csv         # Referans kutular (makesense.ai export, piksel koordinatı)
-  image_info.csv        # Görsel bazında bilgiler (kategori, boyut, parlaklık, yüz sayısı...)
+  raw_originals/     original photos (unchanged)
+  images/            experiment images, long side 1600 px (prepare_data.py)
+  enhanced/          bc/, he/, clahe/ (run_enhance.py)
+  annotation.csv     ground-truth boxes (makesense.ai export, pixels: x, y, width, height)
+  image_info.csv     per-image info: category, size, brightness, face count, ... (dataset_stats.py)
 models/
   haarcascade_frontalface_default.xml
   yolov11n-face.pt
-src/                    # Kaynak kod
+src/
+  config.py          ALL fixed settings (paths, enhancement and detector parameters, IoU threshold)
+  preprocess.py      resize to long side 1600 px
+  enhance.py         B/C, own histogram equalisation, CLAHE (on the Y channel)
+  detectors.py       Haar and YOLO behind one interface (+ time measurement)
+  prepare_data.py    step 0: raw_originals -> images
+  dataset_stats.py   step 0: image_info.csv statistics
+  run_enhance.py     step 1: enhancement + face-region measurements
+  detect.py          step 2: 2 detectors x 4 conditions
+  evaluate.py        step 3: IoU matching, P/R/F1, MAE, tables and figures
+  report_figures.py  step 4: figures used in the report
+  demo.py            live demo on a new image
 results/
-  boxes/                # Dedektör çıktıları (json)
-  tables/               # Metrik tabloları (csv)
-  figures/              # Grafikler
-  vis/                  # Kutuların çizildiği görseller
-docs/                   # Word belgesi
+  boxes/             detections per run (JSON, incl. parameters, versions, machine in "_meta")
+  tables/            metric tables (CSV)
+  figures/           figures
+  vis/               images with boxes; vis/eval/<run>/ = TP green, FP red, FN blue
+  demo/              live demo outputs (not in git)
+docs/                Word report
 ```
 
-## Veri seti
+## Dataset
 
-- 19 görsel, 52 yüz — 3 kategori:
+19 images, 52 faces, 3 categories:
 
-| Kategori | Görsel | Yüz | Median yüz yüksekliği (px) | Yüz parlaklığı (0–255) |
+| Category | Images | Faces | Median face height (px) | Face brightness (0–255) |
 |---|---|---|---|---|
 | normal | 7 | 22 | 188–509 | 110–140 |
-| low (düşük ışık) | 5 | 12 | 104–463 | 16–47 |
-| small (küçük yüz) | 7 | 18 | 33–65 | 52–146 |
+| low (low light) | 5 | 12 | 104–463 | 16–47 |
+| small (small faces) | 7 | 18 | 33–65 | 52–146 |
 
-- **Ön işleme:** Tüm görseller en-boy oranı korunarak uzun kenar 1600 px olacak şekilde küçültülmüştür (`cv2.INTER_AREA`, JPEG kalite 95).
-- **Etiketleme:** makesense.ai, tek sınıf `face`. Kural: kutu alnın başladığı yerden (başörtülüde başörtüsü çizgisi) çene ucuna, yanaktan/kulaktan kulağa; iki göz veya yüzün en az yarısı görünüyorsa yüz sayılır; ayna yansıması yüz sayılır.
-- Tüm kişilerden bilgilendirilmiş onam alınmıştır.
+- **Preprocessing:** downscaled (aspect ratio kept) so that the long side is 1600 px (`cv2.INTER_AREA`, JPEG quality 95).
+- **Annotation:** makesense.ai, single class `face`. Rule: box from the start of the forehead (headscarf line) to the chin, cheek/ear to cheek/ear; a face counts if both eyes or at least half of it is visible; mirror reflections count.
+- **Statistics:** grey level = OpenCV BGR2GRAY (0.299 R + 0.587 G + 0.114 B). `mean_brightness` = whole image, `mean_face_brightness` = inside the boxes, `median_face_h_px` = median box height. Reproduce with `python src/dataset_stats.py --check`.
+- **Ethics:** informed consent from everyone in the photos, no children, no face recognition. The repository is private and the images must not be published.
 
-## Kullanılan hazır modeller
+## Pre-trained models
 
-| Bileşen | Ad / sürüm | Kaynak | Lisans / eğitim verisi |
+| Component | Name / version | Source | Licence / training data |
 |---|---|---|---|
-| Klasik dedektör | `haarcascade_frontalface_default.xml` (OpenCV 4.10.0) | https://github.com/opencv/opencv/tree/4.x/data/haarcascades | OpenCV lisansı; Viola & Jones (2001) |
-| YOLO yüz dedektörü | `yolov11n-face.pt` (release 1.0.0) | https://github.com/akanametov/yolo-face/releases/download/1.0.0/yolov11n-face.pt | GPL-3.0; WIDER FACE üzerinde eğitilmiş |
-| Framework | `ultralytics` | https://github.com/ultralytics/ultralytics | AGPL-3.0 |
+| Classical detector | `haarcascade_frontalface_default.xml` (OpenCV 4.10.0) | https://github.com/opencv/opencv/tree/4.x/data/haarcascades | OpenCV licence; Viola & Jones (2001) |
+| YOLO face detector | `yolov11n-face.pt` (release 1.0.0) | https://github.com/akanametov/yolo-face/releases/download/1.0.0/yolov11n-face.pt | GPL-3.0; trained on WIDER FACE |
+| Framework | `ultralytics` 8.4.215 | https://github.com/ultralytics/ultralytics | AGPL-3.0 |
 
-Model dosyaları `models/` klasöründe hazırdır. SHA-256:
+The model files are included in `models/`. SHA-256:
 - `haarcascade_frontalface_default.xml`: `0f7d4527844eb514d4a4948e822da90fbb16a34a0bbbbc6adc6498747a5aafb0`
 - `yolov11n-face.pt`: `9420a9d4933940d2202f511d45df1750e3c1546dd9efc7a3985caae3bbbf7ed2`
 
-## Kurulum
+## Fixed settings (`src/config.py`)
+
+Chosen before the experiments and never tuned on the results.
+
+| Step | Parameter | Value |
+|---|---|---|
+| Preprocessing | long side | 1600 px |
+| Brightness/contrast | α, β | 1.3, 40 |
+| Histogram equalisation | own implementation | no parameters |
+| CLAHE | clipLimit, tileGridSize | 2.0, (8, 8) |
+| Haar | scaleFactor, minNeighbors, minSize | 1.1, 5, (24, 24) |
+| YOLO | conf, NMS IoU, imgsz, device | 0.25, 0.7, 1280, cpu |
+| Evaluation | IoU threshold | 0.50 |
+
+**Time measurement:** time from the BGR image in memory to the final boxes (Haar: grey conversion + `detectMultiScale`; YOLO: `predict` = letterbox + inference + NMS). File reading, drawing and saving are excluded; one untimed warm-up call per run.
+
+## Installation
 
 ```bash
 python -m venv venv
-# Windows: venv\Scripts\activate    |  macOS/Linux: source venv/bin/activate
+# Windows (PowerShell): Set-ExecutionPolicy -Scope Process Bypass; venv\Scripts\activate
+# macOS/Linux:          source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-> OpenCV 5.x kullanmayın; Haar cascade XML dosyaları ve `CascadeClassifier` 5.x'te contrib modülüne taşınmıştır.
+Do not use OpenCV 5.x: the Haar cascade classifier and its XML files were moved to the contrib modules.
 
-## Çalıştırma
+## Running
 
-Tüm komutlar repo kök klasöründen çalıştırılır. Sabit ayarlar `src/config.py` dosyasındadır.
+All commands are run from the repository root.
 
-| Adım | Komut | Ne yapar |
+| Step | Command | What it does |
 |---|---|---|
-| 0 | `python src/prepare_data.py --check` | `data/raw_originals` → uzun kenar 1600 px; mevcut `data/images` ile karşılaştırır (`--check` olmadan çalıştırılırsa `data/images`'ı yeniden üretir) |
-| 1 | `python src/run_enhance.py` | 3 iyileştirme yöntemini uygular (`data/enhanced/`), ölçümleri `results/tables/`, şekilleri `results/figures/` klasörüne yazar |
-| 2a | `python src/detect_haar.py` | Haar Cascade ile ham görsellerde tespit → `results/boxes/haar_raw.json`, çizili görseller `results/vis/haar/raw/` (`--show`: pencerede göster, `--save-crops`: yüzleri kırp) |
-| 2b | `python src/detect.py --json-path results/boxes/yolo_raw.json` | YOLO ile ham görsellerde tespit → `results/boxes/yolo_raw.json`, çizili görseller `results/vis/yolo/` |
-| 3 | `python src/evaluate.py` | `results/boxes/` içindeki tüm JSON'ları IoU ≥ 0.50 ile değerlendirir: Precision, Recall, F1, MAE, ort. IoU, süre → `results/tables/detection_*.csv`, `results/figures/detection_*.png` |
+| 0 | `python src/prepare_data.py --check` | checks `data/images` against `data/raw_originals` (without `--check`: recreates `data/images`) |
+| 0 | `python src/dataset_stats.py --check` | recomputes the statistics of `image_info.csv` (without `--check`: rewrites it) |
+| 1 | `python src/run_enhance.py` | B/C, HE, CLAHE -> `data/enhanced/`, face-region measurements -> `results/tables/` |
+| 2 | `python src/detect.py` | Haar + YOLO on the 4 conditions -> `results/boxes/<detector>_<condition>.json`, `results/vis/` |
+| 3 | `python src/evaluate.py` | IoU ≥ 0.50 matching, TP/FP/FN, precision, recall, F1 (micro + macro), MAE, IoU, time -> `results/tables/`, `results/figures/`, `results/vis/eval/` |
+| 4 | `python src/report_figures.py` | figures of the report |
 
-Deney notları ve gözlemler: `results/NOTES.md`
+Single runs: `python src/detect.py --detector haar --condition raw he`
 
-## Yapay zekâ kullanım beyanı
+## Live demo (new image)
 
-_(Doldurulacak: hangi kısımlarda AI desteği kullanıldı, ekip neyi kontrol etti/değiştirdi.)_
+```bash
+python src/demo.py path/to/image.jpg                 # 2 x 4 grid: Haar/YOLO x raw/bc/he/clahe
+python src/demo.py path/to/image.jpg --gt 4          # with the real face count -> counting error
+python src/demo.py path/to/folder                    # every image in a folder
+python src/demo.py image.jpg --yolo-conf 0.5 --haar-min-neighbors 3 --haar-min-size 40 40
+```
+
+The image goes through exactly the same pipeline as the dataset (resize -> enhancement -> detectors with the
+settings of `config.py`). Parameter options change the value only for that run. Outputs: `results/demo/`.
+
+## Main results
+
+| Run | TP | FP | FN | Precision | Recall | F1 | MAE | ms/image |
+|---|---|---|---|---|---|---|---|---|
+| Haar raw | 43 | 14 | 9 | 0.75 | 0.83 | 0.79 | 0.89 | 119 |
+| Haar B/C | 42 | 12 | 10 | 0.78 | 0.81 | 0.79 | 0.84 | 115 |
+| Haar HE | 44 | 26 | 8 | 0.63 | 0.85 | 0.72 | 1.47 | 158 |
+| Haar CLAHE | 47 | 27 | 5 | 0.64 | 0.90 | 0.75 | 1.16 | 142 |
+| YOLO raw | 52 | 2 | 0 | 0.96 | 1.00 | 0.98 | 0.11 | 101 |
+| YOLO B/C | 52 | 5 | 0 | 0.91 | 1.00 | 0.95 | 0.26 | 103 |
+| YOLO HE | 52 | 1 | 0 | 0.98 | 1.00 | 0.99 | 0.05 | 102 |
+| YOLO CLAHE | 52 | 0 | 0 | 1.00 | 1.00 | 1.00 | 0.00 | 101 |
+
+Research question — does a visually better image always give better detection? **No.** HE/CLAHE recover all
+low-light faces for Haar (recall 0.67 -> 1.00) but almost double its false positives; B/C, the brightest result,
+is YOLO's worst condition. Details: report, Section 5.
+
+## Use of AI
+
+The AI assistant Claude (Anthropic) was used for: reviewing candidate photos, model/tool selection, computing the
+image statistics, writing the enhancement code, restructuring the detection/evaluation/demo code, and drafting and
+translating the report. [Edit: which parts the group wrote, ran and checked.] The group is responsible for the
+code and can explain every part of it.

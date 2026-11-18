@@ -1,31 +1,36 @@
-"""Adım 3 – Ortak değerlendirme (Haar + YOLO, tüm koşullar).
+"""Step 3 - Evaluate all detection runs against the ground truth.
 
-results/boxes/ klasöründeki her JSON dosyasını bir "koşu" (run) olarak alır ve
-data/annotation.csv'deki referans kutularla karşılaştırır. Haar (detect_haar.py)
-ve YOLO (detect.py) aynı JSON formatını yazdığı için aynı kodla değerlendirilir.
+Every JSON in results/boxes/ (written by detect.py) is one "run" (detector x condition).
+Haar and YOLO are evaluated with exactly the same code.
 
-Eşleştirme (her görsel için, PASCAL VOC usulü):
-  - Tahminler güven skoruna göre büyükten küçüğe sıralanır (Haar'da hepsi 1.0).
-  - Her tahmin, henüz eşleşmemiş referans kutular içinde IoU'su en yüksek olanla
-    eşleşir; bu IoU >= IOU_THRESHOLD (0.50) ise TP, değilse FP.
-  - Eşleşmeyen referans kutular FN.
-  - Bir referans kutu en fazla bir tahminle eşleşir (çift sayım yok).
+Matching (per image, one-to-one, greedy as in PASCAL VOC):
+  - Predictions are sorted by confidence, highest first (Haar: all 1.0, original order kept).
+  - Each prediction is matched to the still-unmatched ground-truth box with the highest IoU.
+    If that IoU >= IOU_THRESHOLD (0.50) -> TP, otherwise -> FP.
+  - Ground-truth boxes left unmatched -> FN.
+  - A ground-truth box can be matched at most once (no double counting).
 
-Metrikler (kategori bazında ve toplam):
-  Precision = TP/(TP+FP), Recall = TP/(TP+FN), F1,
-  MAE = görsel başına |referans yüz sayısı - tahmin sayısı| ortalaması,
-  mean_iou_tp = doğru tespitlerin (TP) ortalama IoU'su (konum doğruluğu),
-  mean_time_ms = görsel başına ortalama tespit süresi (JSON'da varsa).
+Metrics (per category and overall):
+  Precision = TP / (TP + FP), Recall = TP / (TP + FN), F1 = 2PR / (P + R)
+  Counting error per image = |GT count - predicted count|, MAE = mean over images
+  mean_iou_tp = mean IoU of the TP matches (localisation quality)
+  mean_time_ms = mean detection time per image (definition: see detectors.py)
+  Overall results are given two ways:
+    micro ("all"):   all faces pooled together
+    macro ("macro"): plain mean of the three category values (each category weighs the same)
 
-Çıktılar:
-  results/tables/detection_summary.csv     koşu x kategori metrikleri
-  results/tables/detection_per_image.csv   koşu x görsel ayrıntısı
-  results/figures/detection_<koşu>.png     TP/FP/FN, metrikler, kategori kırılımı
-  results/figures/detection_f1_comparison.png  (birden fazla koşu varsa) F1 karşılaştırması
+Outputs:
+  results/tables/detection_per_image.csv   run x image
+  results/tables/detection_summary.csv     run x category (+ all, macro)
+  results/tables/detection_overview.csv    detector x condition, compact table for the report
+  results/figures/detection_f1_comparison.png
+  results/figures/detection_<run>.png
+  results/vis/eval/<run>/<image>           green = TP, red = FP, blue = FN (missed GT)
 
-Kullanım (repo kök klasöründen):
-  python src/evaluate.py                                    # results/boxes/*.json hepsi
-  python src/evaluate.py --runs results/boxes/haar_raw.json # yalnızca seçilenler
+Usage (from the repository root):
+  python src/evaluate.py
+  python src/evaluate.py --runs results/boxes/haar_raw.json results/boxes/yolo_raw.json
+  python src/evaluate.py --no-vis          # skip the TP/FP/FN images (faster)
 """
 import argparse
 import csv
@@ -33,6 +38,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import cv2
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -40,14 +46,12 @@ import numpy as np
 
 import config as C
 
-CATEGORIES = ["normal", "low", "small"]
-
 
 # ------------------------------------------------------------------
-# Veri okuma
+# Loading
 # ------------------------------------------------------------------
 def load_gt():
-    """{görsel: [[x1, y1, x2, y2], ...]} — annotation.csv x,y,w,h formatındadır."""
+    """{image: [[x1, y1, x2, y2], ...]}; annotation.csv stores x, y, w, h."""
     gt = defaultdict(list)
     with open(C.ANNOTATIONS, encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
@@ -58,34 +62,26 @@ def load_gt():
 
 
 def load_categories():
-    cats = {}
-    if C.IMAGE_INFO.exists():
-        with open(C.IMAGE_INFO, encoding="utf-8-sig") as f:
-            cats = {r["file"]: r["category"] for r in csv.DictReader(f)}
-    return cats
-
-
-def category_of(name, cats):
-    if name in cats:
-        return cats[name]
-    prefix = name.split("_")[0].lower()           # yedek: dosya adı öneki
-    return prefix if prefix in CATEGORIES else "normal"
+    with open(C.IMAGE_INFO, encoding="utf-8-sig") as f:
+        return {r["file"]: r["category"] for r in csv.DictReader(f)}
 
 
 def load_run(path):
-    """Haar ve YOLO JSON'u: {görsel: {"detections": [{"bbox_xyxy", "confidence"}], "time_ms"?}}"""
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
+    meta = data.get("_meta", {})
     preds, times = {}, {}
     for name, info in data.items():
+        if name.startswith("_"):
+            continue
         preds[name] = [(d["bbox_xyxy"], float(d.get("confidence", 1.0))) for d in info["detections"]]
         if "time_ms" in info:
             times[name] = float(info["time_ms"])
-    return preds, times
+    return meta, preds, times
 
 
 # ------------------------------------------------------------------
-# Eşleştirme
+# Matching
 # ------------------------------------------------------------------
 def iou(a, b):
     ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
@@ -96,169 +92,232 @@ def iou(a, b):
 
 
 def match_image(preds, gts, thr=C.IOU_THRESHOLD):
-    """Döner: TP, FP, FN, TP'lerin IoU listesi."""
-    preds = sorted(preds, key=lambda p: -p[1])     # güvene göre (stabil sıralama)
+    """Returns per-prediction labels ('TP'/'FP'), the matched GT flags and the TP IoUs."""
+    order = sorted(range(len(preds)), key=lambda i: -preds[i][1])   # stable sort
     used = [False] * len(gts)
-    tp, fp, ious = 0, 0, []
-    for box, _ in preds:
+    labels, ious = [None] * len(preds), []
+    for i in order:
         best, best_j = 0.0, -1
         for j, g in enumerate(gts):
             if not used[j]:
-                v = iou(box, g)
+                v = iou(preds[i][0], g)
                 if v > best:
                     best, best_j = v, j
         if best_j >= 0 and best >= thr:
             used[best_j] = True
-            tp += 1
+            labels[i] = "TP"
             ious.append(best)
         else:
-            fp += 1
-    return tp, fp, len(gts) - tp, ious
+            labels[i] = "FP"
+    return labels, used, ious
 
 
 # ------------------------------------------------------------------
-# Metrikler
+# Metrics
 # ------------------------------------------------------------------
+def prf(tp, fp, fn):
+    p = tp / (tp + fp) if tp + fp else 0.0
+    r = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * p * r / (p + r) if p + r else 0.0
+    return p, r, f1
+
+
 def summarize(rows):
     tp, fp, fn = (sum(r[k] for r in rows) for k in ("TP", "FP", "FN"))
-    p = tp / (tp + fp) if tp + fp else 0.0
-    rc = tp / (tp + fn) if tp + fn else 0.0
-    f1 = 2 * p * rc / (p + rc) if p + rc else 0.0
-    ious = [v for r in rows for v in r["_ious"]]
-    times = [r["time_ms"] for r in rows if r["time_ms"] != ""]
+    p, r, f1 = prf(tp, fp, fn)
+    ious = [v for row in rows for v in row["_ious"]]
+    times = [row["time_ms"] for row in rows if row["time_ms"] != ""]
     return {
         "n_images": len(rows), "n_gt": sum(r["n_gt"] for r in rows), "n_pred": sum(r["n_pred"] for r in rows),
         "TP": tp, "FP": fp, "FN": fn,
-        "precision": round(p, 4), "recall": round(rc, 4), "f1": round(f1, 4),
-        "mae": round(float(np.mean([abs(r["n_gt"] - r["n_pred"]) for r in rows])), 4) if rows else 0.0,
+        "precision": round(p, 4), "recall": round(r, 4), "f1": round(f1, 4),
+        "mae": round(float(np.mean([r["abs_count_error"] for r in rows])), 4),
         "mean_iou_tp": round(float(np.mean(ious)), 4) if ious else "",
         "mean_time_ms": round(float(np.mean(times)), 2) if times else "",
     }
 
 
-def evaluate_run(run_path, gt, cats):
-    preds, times = load_run(run_path)
+def macro(summary):
+    cats = [summary[c] for c in C.CATEGORIES]
+    m = {k: "" for k in summary["all"]}
+    m.update({"n_images": sum(c["n_images"] for c in cats), "n_gt": sum(c["n_gt"] for c in cats),
+              "n_pred": sum(c["n_pred"] for c in cats)})
+    for k in ("precision", "recall", "f1", "mae"):
+        m[k] = round(float(np.mean([c[k] for c in cats])), 4)
+    return m
+
+
+def evaluate_run(path, gt, cats):
+    meta, preds, times = load_run(path)
     missing = sorted(set(gt) - set(preds))
     if missing:
-        print(f"  UYARI: {run_path.name} içinde {len(missing)} görsel yok, tahmin=0 sayıldı "
-              f"(tüm yüzleri FN): {', '.join(missing)}")
-    rows = []
+        print(f"  WARNING: {path.name} has no result for {len(missing)} image(s), counted as 0 detections: "
+              f"{', '.join(missing)}")
+    rows, labels_per_image = [], {}
     for name in sorted(set(gt) | set(preds)):
-        tp, fp, fn, ious = match_image(preds.get(name, []), gt.get(name, []))
+        p, g = preds.get(name, []), gt.get(name, [])
+        labels, used, ious = match_image(p, g)
+        labels_per_image[name] = (labels, used)
+        tp = labels.count("TP")
         rows.append({
-            "file": name, "category": category_of(name, cats),
-            "n_gt": len(gt.get(name, [])), "n_pred": len(preds.get(name, [])),
-            "TP": tp, "FP": fp, "FN": fn,
+            "file": name, "category": cats.get(name, "unknown"),
+            "n_gt": len(g), "n_pred": len(p), "abs_count_error": abs(len(g) - len(p)),
+            "TP": tp, "FP": len(p) - tp, "FN": len(g) - tp,
             "mean_iou_tp": round(float(np.mean(ious)), 4) if ious else "",
             "time_ms": times.get(name, ""), "_ious": ious,
         })
-    summary = {cat: summarize([r for r in rows if r["category"] == cat]) for cat in CATEGORIES}
+    summary = {c: summarize([r for r in rows if r["category"] == c]) for c in C.CATEGORIES}
     summary["all"] = summarize(rows)
-    return rows, summary
+    summary["macro"] = macro(summary)
+    return meta, preds, rows, summary, labels_per_image
 
 
 # ------------------------------------------------------------------
-# Grafikler
+# Figures
 # ------------------------------------------------------------------
+def draw_errors(run, condition, preds, gt, labels_per_image):
+    """TP green, FP red, FN (missed ground truth) blue."""
+    out_dir = C.VIS_DIR / "eval" / run
+    out_dir.mkdir(parents=True, exist_ok=True)
+    src = C.condition_dir(condition) if condition in C.CONDITIONS else C.IMAGES_DIR
+    for name, (labels, used) in labels_per_image.items():
+        img = cv2.imread(str(src / name))
+        if img is None:
+            continue
+        t = max(2, img.shape[1] // 400)
+        for (box, _), lab in zip(preds.get(name, []), labels):
+            x1, y1, x2, y2 = map(int, box)
+            cv2.rectangle(img, (x1, y1), (x2, y2), (0, 200, 0) if lab == "TP" else (0, 0, 255), t)
+        for g, ok in zip(gt.get(name, []), used):
+            if not ok:
+                x1, y1, x2, y2 = map(int, g)
+                cv2.rectangle(img, (x1, y1), (x2, y2), (255, 0, 0), t)
+        tp = labels.count("TP")
+        txt = f"{run}  TP {tp}  FP {len(labels) - tp}  FN {used.count(False)}"
+        cv2.putText(img, txt, (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 255, 255), 3)
+        cv2.imwrite(str(out_dir / name), img)
+
+
 def plot_run(run, summary, out_path):
     s = summary["all"]
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(16, 5))
-
     vals = [s["TP"], s["FP"], s["FN"]]
-    ax1.bar(["TP", "FP", "FN"], vals, color=["#2ca02c", "#d62728", "#ff7f0e"])
-    ax1.set_title("Toplam tespit sayıları (TP, FP, FN)")
+    ax1.bar(["TP", "FP", "FN"], vals, color=["#2ca02c", "#d62728", "#1f77b4"])
+    ax1.set_title("Total TP / FP / FN")
     for i, v in enumerate(vals):
         ax1.text(i, v + 0.5, str(v), ha="center", fontweight="bold")
-
     mets = [s["precision"], s["recall"], s["f1"]]
     ax2.bar(["Precision", "Recall", "F1"], mets, color=["#1f77b4", "#17becf", "#9467bd"])
-    ax2.set_title("Genel metrikler")
+    ax2.set_title("Overall metrics (micro)")
     ax2.set_ylim(0, 1.1)
     for i, v in enumerate(mets):
         ax2.text(i, v + 0.02, f"{v:.2f}", ha="center", fontweight="bold")
-
-    x, w = np.arange(len(CATEGORIES)), 0.25
-    for off, key, color in ((-w, "TP", "#2ca02c"), (0, "FP", "#d62728"), (w, "FN", "#ff7f0e")):
-        vs = [summary[c][key] for c in CATEGORIES]
+    x, w = np.arange(len(C.CATEGORIES)), 0.25
+    for off, key, color in ((-w, "TP", "#2ca02c"), (0, "FP", "#d62728"), (w, "FN", "#1f77b4")):
+        vs = [summary[c][key] for c in C.CATEGORIES]
         ax3.bar(x + off, vs, w, label=key, color=color)
         for xi, v in zip(x, vs):
             ax3.text(xi + off, v + 0.2, str(v), ha="center", fontsize=9)
-    ax3.set_title("Kategori bazında TP / FP / FN")
+    ax3.set_title("TP / FP / FN per category")
     ax3.set_xticks(x)
-    ax3.set_xticklabels([c.upper() for c in CATEGORIES])
+    ax3.set_xticklabels(C.CATEGORIES)
     ax3.legend()
-
-    fig.suptitle(f"{run} – IoU ≥ {C.IOU_THRESHOLD:.2f}", fontsize=14, fontweight="bold")
+    fig.suptitle(f"{run} - IoU >= {C.IOU_THRESHOLD:.2f}", fontsize=14, fontweight="bold")
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
 
 
 def plot_comparison(summaries, out_path):
-    runs = list(summaries)
-    groups = CATEGORIES + ["all"]
-    x, w = np.arange(len(groups)), 0.8 / len(runs)
-    fig, ax = plt.subplots(figsize=(max(8, 2 * len(groups) + len(runs)), 5))
-    for i, run in enumerate(runs):
-        vs = [summaries[run][g]["f1"] for g in groups]
-        ax.bar(x - 0.4 + w / 2 + i * w, vs, w, label=run)
-    ax.set_xticks(x)
-    ax.set_xticklabels([g.upper() for g in groups])
-    ax.set_ylim(0, 1.2)
-    ax.set_ylabel("F1")
-    ax.set_title(f"F1 karşılaştırması (IoU ≥ {C.IOU_THRESHOLD:.2f})")
-    ax.legend(loc="upper center", ncol=min(len(runs), 4))
+    """One panel per detector: F1 per category for each condition."""
+    dets = [d for d in C.DETECTORS if any(r.startswith(d + "_") for r in summaries)]
+    groups = C.CATEGORIES + ["all", "macro"]
+    fig, axes = plt.subplots(1, len(dets), figsize=(7 * len(dets), 4.8), sharey=True, squeeze=False)
+    for ax, det in zip(axes[0], dets):
+        conds = [c for c in C.CONDITIONS if f"{det}_{c}" in summaries]
+        x, w = np.arange(len(groups)), 0.8 / max(1, len(conds))
+        for i, cond in enumerate(conds):
+            vs = [summaries[f"{det}_{cond}"][g]["f1"] for g in groups]
+            ax.bar(x - 0.4 + w / 2 + i * w, vs, w, label=cond)
+        ax.set_xticks(x)
+        ax.set_xticklabels(groups)
+        ax.set_ylim(0, 1.15)
+        ax.set_title(f"{det.upper()} - F1 (IoU >= {C.IOU_THRESHOLD:.2f})")
+        ax.legend(ncol=4, loc="upper center")
+    axes[0][0].set_ylabel("F1")
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
 
 
+def run_sort_key(path):
+    det, _, cond = path.stem.partition("_")
+    return (C.DETECTORS.index(det) if det in C.DETECTORS else 99,
+            C.CONDITIONS.index(cond) if cond in C.CONDITIONS else 99, path.stem)
+
+
 # ------------------------------------------------------------------
 def main():
-    ap = argparse.ArgumentParser(description="Tespit sonuçlarını referans kutularla değerlendir")
-    ap.add_argument("--runs", nargs="*", type=Path,
-                    help="Değerlendirilecek JSON dosyaları (varsayılan: results/boxes/*.json)")
+    ap = argparse.ArgumentParser(description="Evaluate detection results against the ground truth")
+    ap.add_argument("--runs", nargs="*", type=Path, help="JSON files to evaluate (default: results/boxes/*.json)")
+    ap.add_argument("--no-vis", action="store_true", help="Do not write the TP/FP/FN images")
     args = ap.parse_args()
 
-    run_paths = args.runs or sorted((C.RESULTS_DIR / "boxes").glob("*.json"))
+    run_paths = sorted(args.runs or C.BOXES_DIR.glob("*.json"), key=run_sort_key)
     if not run_paths:
-        raise SystemExit("results/boxes/ içinde JSON yok. Önce detect_haar.py ve/veya detect.py çalıştırın.")
+        raise SystemExit("No JSON in results/boxes/. Run src/detect.py first.")
 
     gt, cats = load_gt(), load_categories()
-    (C.RESULTS_DIR / "tables").mkdir(parents=True, exist_ok=True)
-    (C.RESULTS_DIR / "figures").mkdir(parents=True, exist_ok=True)
+    C.TABLES_DIR.mkdir(parents=True, exist_ok=True)
+    C.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"Referans: {sum(len(v) for v in gt.values())} yüz, {len(gt)} görsel | IoU eşiği {C.IOU_THRESHOLD}")
-    all_rows, summaries = [], {}
+    print(f"Ground truth: {sum(len(v) for v in gt.values())} faces in {len(gt)} images | IoU threshold {C.IOU_THRESHOLD}")
+    per_image, summaries, metas = [], {}, {}
     for path in run_paths:
         run = path.stem
-        rows, summary = evaluate_run(path, gt, cats)
-        summaries[run] = summary
-        all_rows += [{"run": run, **{k: v for k, v in r.items() if k != "_ious"}} for r in rows]
-        plot_run(run, summary, C.RESULTS_DIR / "figures" / f"detection_{run}.png")
+        meta, preds, rows, summary, labels = evaluate_run(path, gt, cats)
+        summaries[run], metas[run] = summary, meta
+        per_image += [{"run": run, **{k: v for k, v in r.items() if k != "_ious"}} for r in rows]
+        plot_run(run, summary, C.FIGURES_DIR / f"detection_{run}.png")
+        if not args.no_vis:
+            draw_errors(run, meta.get("condition", run.partition("_")[2]), preds, gt, labels)
 
-    # ---- Tablolar ----
-    summary_rows = [{"run": run, "category": cat, **m}
-                    for run, s in summaries.items() for cat, m in s.items()]
-    with open(C.RESULTS_DIR / "tables" / "detection_summary.csv", "w", newline="", encoding="utf-8") as f:
+    summary_rows = [{"run": run, "category": cat, **m} for run, s in summaries.items() for cat, m in s.items()]
+    with open(C.TABLES_DIR / "detection_summary.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(summary_rows[0]))
         w.writeheader()
         w.writerows(summary_rows)
-    with open(C.RESULTS_DIR / "tables" / "detection_per_image.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(all_rows[0]))
+    with open(C.TABLES_DIR / "detection_per_image.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(per_image[0]))
         w.writeheader()
-        w.writerows(all_rows)
-    if len(summaries) > 1:
-        plot_comparison(summaries, C.RESULTS_DIR / "figures" / "detection_f1_comparison.png")
+        w.writerows(per_image)
 
-    # ---- Ekrana özet ----
-    print(f"\n{'koşu':16s} {'kategori':8s} {'TP':>4s} {'FP':>4s} {'FN':>4s} {'Prec':>7s} {'Rec':>7s} "
-          f"{'F1':>7s} {'MAE':>6s} {'IoU(TP)':>8s} {'ms':>8s}")
-    for r in summary_rows:
-        print(f"{r['run']:16s} {r['category']:8s} {r['TP']:4d} {r['FP']:4d} {r['FN']:4d} "
-              f"{r['precision']:7.4f} {r['recall']:7.4f} {r['f1']:7.4f} {r['mae']:6.3f} "
-              f"{str(r['mean_iou_tp']):>8s} {str(r['mean_time_ms']):>8s}")
-    print(f"\nTablolar: {C.RESULTS_DIR / 'tables'} | Grafikler: {C.RESULTS_DIR / 'figures'}")
+    # Compact table for the report: one row per run
+    overview = []
+    for run, s in summaries.items():
+        det, _, cond = run.partition("_")
+        a = s["all"]
+        overview.append({"detector": det, "condition": cond, "TP": a["TP"], "FP": a["FP"], "FN": a["FN"],
+                         "precision": a["precision"], "recall": a["recall"], "f1_micro": a["f1"],
+                         "f1_macro": s["macro"]["f1"], "mae": a["mae"],
+                         **{f"f1_{c}": s[c]["f1"] for c in C.CATEGORIES},
+                         **{f"recall_{c}": s[c]["recall"] for c in C.CATEGORIES},
+                         "mean_iou_tp": a["mean_iou_tp"], "mean_time_ms": a["mean_time_ms"]})
+    with open(C.TABLES_DIR / "detection_overview.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(overview[0]))
+        w.writeheader()
+        w.writerows(overview)
+    plot_comparison(summaries, C.FIGURES_DIR / "detection_f1_comparison.png")
+
+    print(f"\n{'run':12s} {'TP':>3s} {'FP':>3s} {'FN':>3s} {'Prec':>6s} {'Rec':>6s} {'F1':>6s} {'F1mac':>6s} "
+          f"{'MAE':>5s} {'F1 n/l/s':>17s} {'IoU':>5s} {'ms':>7s}")
+    for o in overview:
+        print(f"{o['detector'] + '_' + o['condition']:12s} {o['TP']:3d} {o['FP']:3d} {o['FN']:3d} "
+              f"{o['precision']:6.3f} {o['recall']:6.3f} {o['f1_micro']:6.3f} {o['f1_macro']:6.3f} {o['mae']:5.2f} "
+              f"{o['f1_normal']:5.2f}/{o['f1_low']:5.2f}/{o['f1_small']:5.2f} "
+              f"{o['mean_iou_tp'] if o['mean_iou_tp'] == '' else round(o['mean_iou_tp'], 2):>5} {str(o['mean_time_ms']):>7s}")
+    print(f"\nTables: {C.TABLES_DIR.relative_to(C.ROOT)} | Figures: {C.FIGURES_DIR.relative_to(C.ROOT)}"
+          + ("" if args.no_vis else f" | TP/FP/FN images: {(C.VIS_DIR / 'eval').relative_to(C.ROOT)}"))
 
 
 if __name__ == "__main__":

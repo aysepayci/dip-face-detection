@@ -1,0 +1,727 @@
+{
+  "_meta": {
+    "detector": "yolo",
+    "condition": "he",
+    "params": {
+      "model": "yolov11n-face.pt",
+      "conf": 0.25,
+      "nms_iou": 0.7,
+      "imgsz": 1280,
+      "device": "cpu",
+      "ultralytics": "8.4.215",
+      "torch": "2.15.0+cpu"
+    },
+    "machine": {
+      "platform": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+      "python": "3.14.3"
+    },
+    "warmup_runs": 1,
+    "time_definition": "BGR image in memory -> final boxes (no disk I/O, no drawing)"
+  },
+  "low_01.jpg": {
+    "image_path": "data\\enhanced\\he\\low_01.jpg",
+    "num_faces": 3,
+    "time_ms": 62.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          308.2,
+          664.91,
+          403.09,
+          794.32
+        ],
+        "confidence": 0.8766
+      },
+      {
+        "bbox_xyxy": [
+          127.43,
+          729.04,
+          235.6,
+          872.18
+        ],
+        "confidence": 0.8629
+      },
+      {
+        "bbox_xyxy": [
+          478.94,
+          717.12,
+          584.63,
+          855.98
+        ],
+        "confidence": 0.8528
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 2.95,
+      "inference": 58.11,
+      "postprocess": 0.82
+    }
+  },
+  "low_02.jpg": {
+    "image_path": "data\\enhanced\\he\\low_02.jpg",
+    "num_faces": 2,
+    "time_ms": 100.56,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          610.25,
+          498.14,
+          951.32,
+          929.36
+        ],
+        "confidence": 0.8847
+      },
+      {
+        "bbox_xyxy": [
+          239.44,
+          434.51,
+          475.22,
+          835.93
+        ],
+        "confidence": 0.8728
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.07,
+      "inference": 94.49,
+      "postprocess": 0.7
+    }
+  },
+  "low_03.jpg": {
+    "image_path": "data\\enhanced\\he\\low_03.jpg",
+    "num_faces": 2,
+    "time_ms": 104.03,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          198.82,
+          428.88,
+          562.62,
+          907.73
+        ],
+        "confidence": 0.9007
+      },
+      {
+        "bbox_xyxy": [
+          611.2,
+          418.27,
+          907.81,
+          841.01
+        ],
+        "confidence": 0.8909
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.99,
+      "inference": 96.9,
+      "postprocess": 0.79
+    }
+  },
+  "low_04.jpg": {
+    "image_path": "data\\enhanced\\he\\low_04.jpg",
+    "num_faces": 3,
+    "time_ms": 67.33,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          382.75,
+          596.81,
+          453.47,
+          688.72
+        ],
+        "confidence": 0.85
+      },
+      {
+        "bbox_xyxy": [
+          311.88,
+          703.29,
+          379.14,
+          802.83
+        ],
+        "confidence": 0.8487
+      },
+      {
+        "bbox_xyxy": [
+          453.23,
+          685.75,
+          526.49,
+          787.25
+        ],
+        "confidence": 0.834
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 2.86,
+      "inference": 62.77,
+      "postprocess": 1.38
+    }
+  },
+  "low_05.jpg": {
+    "image_path": "data\\enhanced\\he\\low_05.jpg",
+    "num_faces": 2,
+    "time_ms": 109.95,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          698.73,
+          373.75,
+          986.71,
+          832.85
+        ],
+        "confidence": 0.8821
+      },
+      {
+        "bbox_xyxy": [
+          252.07,
+          685.0,
+          452.91,
+          936.95
+        ],
+        "confidence": 0.8696
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.62,
+      "inference": 102.63,
+      "postprocess": 1.32
+    }
+  },
+  "normal_01.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_01.jpg",
+    "num_faces": 3,
+    "time_ms": 103.26,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          815.33,
+          593.1,
+          1199.5,
+          1082.55
+        ],
+        "confidence": 0.9066
+      },
+      {
+        "bbox_xyxy": [
+          411.02,
+          711.15,
+          566.7,
+          960.47
+        ],
+        "confidence": 0.8985
+      },
+      {
+        "bbox_xyxy": [
+          144.97,
+          649.74,
+          365.76,
+          912.24
+        ],
+        "confidence": 0.8813
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.58,
+      "inference": 95.74,
+      "postprocess": 1.55
+    }
+  },
+  "normal_02.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_02.jpg",
+    "num_faces": 2,
+    "time_ms": 121.77,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          330.41,
+          397.86,
+          701.29,
+          924.11
+        ],
+        "confidence": 0.9014
+      },
+      {
+        "bbox_xyxy": [
+          747.21,
+          404.97,
+          1107.94,
+          880.37
+        ],
+        "confidence": 0.8868
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 7.66,
+      "inference": 112.14,
+      "postprocess": 1.54
+    }
+  },
+  "normal_03.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_03.jpg",
+    "num_faces": 3,
+    "time_ms": 120.1,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          348.02,
+          173.35,
+          673.36,
+          572.92
+        ],
+        "confidence": 0.8875
+      },
+      {
+        "bbox_xyxy": [
+          851.86,
+          490.53,
+          1050.82,
+          736.58
+        ],
+        "confidence": 0.8825
+      },
+      {
+        "bbox_xyxy": [
+          1139.44,
+          513.33,
+          1344.31,
+          747.09
+        ],
+        "confidence": 0.8643
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 6.66,
+      "inference": 111.52,
+      "postprocess": 1.46
+    }
+  },
+  "normal_04.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_04.jpg",
+    "num_faces": 3,
+    "time_ms": 104.01,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          232.0,
+          159.04,
+          570.16,
+          625.23
+        ],
+        "confidence": 0.9062
+      },
+      {
+        "bbox_xyxy": [
+          918.24,
+          339.83,
+          1128.68,
+          641.12
+        ],
+        "confidence": 0.8937
+      },
+      {
+        "bbox_xyxy": [
+          630.83,
+          375.77,
+          843.25,
+          655.22
+        ],
+        "confidence": 0.8904
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.25,
+      "inference": 96.88,
+      "postprocess": 1.47
+    }
+  },
+  "normal_05.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_05.jpg",
+    "num_faces": 5,
+    "time_ms": 105.73,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          0.42,
+          160.82,
+          382.19,
+          636.86
+        ],
+        "confidence": 0.8906
+      },
+      {
+        "bbox_xyxy": [
+          639.86,
+          159.65,
+          800.79,
+          375.9
+        ],
+        "confidence": 0.8805
+      },
+      {
+        "bbox_xyxy": [
+          417.65,
+          171.41,
+          580.35,
+          418.81
+        ],
+        "confidence": 0.8774
+      },
+      {
+        "bbox_xyxy": [
+          852.99,
+          223.45,
+          974.4,
+          403.05
+        ],
+        "confidence": 0.8744
+      },
+      {
+        "bbox_xyxy": [
+          998.88,
+          208.82,
+          1134.37,
+          373.01
+        ],
+        "confidence": 0.8573
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.4,
+      "inference": 98.86,
+      "postprocess": 1.03
+    }
+  },
+  "normal_06.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_06.jpg",
+    "num_faces": 2,
+    "time_ms": 100.37,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          444.99,
+          273.25,
+          761.28,
+          740.54
+        ],
+        "confidence": 0.9025
+      },
+      {
+        "bbox_xyxy": [
+          999.05,
+          267.51,
+          1333.21,
+          702.6
+        ],
+        "confidence": 0.877
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 4.77,
+      "inference": 94.34,
+      "postprocess": 0.81
+    }
+  },
+  "normal_07.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_07.jpg",
+    "num_faces": 4,
+    "time_ms": 109.15,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          201.78,
+          540.26,
+          368.09,
+          746.93
+        ],
+        "confidence": 0.8799
+      },
+      {
+        "bbox_xyxy": [
+          898.44,
+          588.45,
+          1054.51,
+          779.24
+        ],
+        "confidence": 0.8783
+      },
+      {
+        "bbox_xyxy": [
+          521.02,
+          607.06,
+          635.1,
+          766.88
+        ],
+        "confidence": 0.8728
+      },
+      {
+        "bbox_xyxy": [
+          700.39,
+          530.03,
+          809.37,
+          696.99
+        ],
+        "confidence": 0.8699
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.27,
+      "inference": 100.92,
+      "postprocess": 2.58
+    }
+  },
+  "small_01.jpg": {
+    "image_path": "data\\enhanced\\he\\small_01.jpg",
+    "num_faces": 3,
+    "time_ms": 109.47,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          549.46,
+          918.14,
+          573.36,
+          948.87
+        ],
+        "confidence": 0.7962
+      },
+      {
+        "bbox_xyxy": [
+          593.71,
+          928.77,
+          617.52,
+          961.01
+        ],
+        "confidence": 0.7816
+      },
+      {
+        "bbox_xyxy": [
+          502.66,
+          932.34,
+          526.17,
+          963.68
+        ],
+        "confidence": 0.7202
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 4.86,
+      "inference": 102.75,
+      "postprocess": 1.44
+    }
+  },
+  "small_02.jpg": {
+    "image_path": "data\\enhanced\\he\\small_02.jpg",
+    "num_faces": 3,
+    "time_ms": 105.09,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          541.1,
+          743.43,
+          586.68,
+          803.83
+        ],
+        "confidence": 0.8548
+      },
+      {
+        "bbox_xyxy": [
+          600.45,
+          759.06,
+          645.91,
+          822.63
+        ],
+        "confidence": 0.842
+      },
+      {
+        "bbox_xyxy": [
+          1000.1,
+          82.92,
+          1008.71,
+          93.15
+        ],
+        "confidence": 0.3935
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.45,
+      "inference": 98.28,
+      "postprocess": 0.98
+    }
+  },
+  "small_03.jpg": {
+    "image_path": "data\\enhanced\\he\\small_03.jpg",
+    "num_faces": 2,
+    "time_ms": 104.06,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          592.65,
+          850.06,
+          628.09,
+          900.27
+        ],
+        "confidence": 0.8457
+      },
+      {
+        "bbox_xyxy": [
+          628.14,
+          850.28,
+          661.5,
+          901.18
+        ],
+        "confidence": 0.8349
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 4.94,
+      "inference": 93.94,
+      "postprocess": 4.83
+    }
+  },
+  "small_04.jpg": {
+    "image_path": "data\\enhanced\\he\\small_04.jpg",
+    "num_faces": 3,
+    "time_ms": 104.05,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          798.17,
+          647.26,
+          830.15,
+          691.02
+        ],
+        "confidence": 0.8209
+      },
+      {
+        "bbox_xyxy": [
+          1053.97,
+          647.85,
+          1088.82,
+          690.85
+        ],
+        "confidence": 0.8048
+      },
+      {
+        "bbox_xyxy": [
+          656.22,
+          636.8,
+          680.44,
+          670.72
+        ],
+        "confidence": 0.7869
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.96,
+      "inference": 96.19,
+      "postprocess": 1.46
+    }
+  },
+  "small_05.jpg": {
+    "image_path": "data\\enhanced\\he\\small_05.jpg",
+    "num_faces": 3,
+    "time_ms": 102.2,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          410.99,
+          498.09,
+          442.98,
+          539.75
+        ],
+        "confidence": 0.8266
+      },
+      {
+        "bbox_xyxy": [
+          605.07,
+          502.8,
+          633.04,
+          540.62
+        ],
+        "confidence": 0.8186
+      },
+      {
+        "bbox_xyxy": [
+          822.3,
+          487.42,
+          849.87,
+          523.12
+        ],
+        "confidence": 0.8009
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 4.84,
+      "inference": 96.18,
+      "postprocess": 0.79
+    }
+  },
+  "small_06.jpg": {
+    "image_path": "data\\enhanced\\he\\small_06.jpg",
+    "num_faces": 3,
+    "time_ms": 104.71,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          654.15,
+          686.02,
+          699.34,
+          745.53
+        ],
+        "confidence": 0.8638
+      },
+      {
+        "bbox_xyxy": [
+          520.23,
+          705.33,
+          567.92,
+          764.51
+        ],
+        "confidence": 0.8542
+      },
+      {
+        "bbox_xyxy": [
+          396.69,
+          693.64,
+          443.37,
+          755.16
+        ],
+        "confidence": 0.8459
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.84,
+      "inference": 97.71,
+      "postprocess": 0.8
+    }
+  },
+  "small_07.jpg": {
+    "image_path": "data\\enhanced\\he\\small_07.jpg",
+    "num_faces": 2,
+    "time_ms": 101.85,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          608.83,
+          694.78,
+          643.0,
+          740.18
+        ],
+        "confidence": 0.8473
+      },
+      {
+        "bbox_xyxy": [
+          538.25,
+          715.93,
+          573.08,
+          760.66
+        ],
+        "confidence": 0.8352
+      }
+    ],
+    "yolo_speed_ms": {
+      "preprocess": 5.24,
+      "inference": 94.77,
+      "postprocess": 1.44
+    }
+  }
+}

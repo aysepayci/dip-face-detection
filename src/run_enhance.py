@@ -1,17 +1,17 @@
-"""Adım 1 – Görüntü iyileştirme.
+"""Step 1 - Image enhancement.
 
-Yaptıkları:
-  1. 19 görselin her birine 3 iyileştirme yöntemini uygular ve
-     data/enhanced/<koşul>/ klasörlerine kaydeder.
-  2. Her görsel ve koşul için yüz bölgesi istatistiklerini ölçer
+What it does:
+  1. Applies the 3 enhancement methods to each of the 19 images and saves them
+     to data/enhanced/<condition>/.
+  2. Measures face-region statistics for every image and condition
      -> results/tables/enhancement_per_image.csv
-     -> results/tables/enhancement_summary.csv (kategori x koşul)
-  3. Kendi histogram eşitlememizi cv2.equalizeHist ile karşılaştırır
+     -> results/tables/enhancement_summary.csv (category x condition)
+  3. Compares our own histogram equalisation with cv2.equalizeHist
      -> results/tables/he_validation.csv
-  4. Örnek görseller için 4 koşul + histogram şekli çizer
+  4. Draws the 4 conditions + histograms for example images
      -> results/figures/
 
-Çalıştırma (repo kök klasöründen):  python src/run_enhance.py
+Run (from the repository root):  python src/run_enhance.py
 """
 import csv
 import time
@@ -26,7 +26,7 @@ import numpy as np
 import config as C
 from enhance import enhance, equalize_hist_manual
 
-LABELS = {"raw": "Ham", "bc": "Parlaklık/Kontrast", "he": "Histogram eşitleme (kendi)", "clahe": "CLAHE"}
+LABELS = {"raw": "Raw", "bc": "Brightness/Contrast", "he": "Histogram equalisation (own)", "clahe": "CLAHE"}
 
 
 def load_boxes():
@@ -43,13 +43,13 @@ def load_categories():
 
 
 def face_stats(gray, boxes):
-    """Yüz kutularındaki piksellerin parlaklık, kontrast (std) ve doygunluk oranları."""
+    """Brightness, contrast (std) and clipping ratios of the pixels inside the face boxes."""
     px = np.concatenate([gray[y:y + h, x:x + w].ravel() for x, y, w, h in boxes]).astype(np.float32)
     return {
         "face_brightness": px.mean(),
         "face_contrast_std": px.std(),
-        "face_saturated_pct": (px >= 250).mean() * 100,   # beyaza kesilen
-        "face_crushed_pct": (px <= 5).mean() * 100,        # siyaha gömülen
+        "face_saturated_pct": (px >= 250).mean() * 100,   # clipped to white
+        "face_crushed_pct": (px <= 5).mean() * 100,        # crushed to black
     }
 
 
@@ -67,8 +67,8 @@ def plot_conditions(name, images_by_cond, boxes, out_path):
         axes[1, i].bar(np.arange(256), np.bincount(y.ravel(), minlength=256), width=1.0, color="#444")
         axes[1, i].set_xlim(0, 255)
         axes[1, i].set_yticks([])
-        axes[1, i].set_xlabel("Parlaklık (Y)")
-    fig.suptitle(f"{name}: iyileştirme yöntemleri ve parlaklık histogramları (yeşil: referans kutular)", fontsize=12)
+        axes[1, i].set_xlabel("Brightness (Y)")
+    fig.suptitle(f"{name}: enhancement methods and brightness histograms (green: ground-truth boxes)", fontsize=12)
     fig.tight_layout()
     fig.savefig(out_path, dpi=120)
     plt.close(fig)
@@ -100,7 +100,7 @@ def main():
             row.update(face_stats(gray, boxes[fname]))
             per_image.append(row)
 
-        # Kendi HE'miz ile OpenCV'nin equalizeHist'i aynı Y kanalında karşılaştır
+        # Compare our HE with OpenCV's equalizeHist on the same Y channel
         y = cv2.cvtColor(bgr, cv2.COLOR_BGR2YCrCb)[:, :, 0]
         ours, ref = equalize_hist_manual(y).astype(int), cv2.equalizeHist(y).astype(int)
         diff = np.abs(ours - ref)
@@ -111,7 +111,7 @@ def main():
             plot_conditions(fname, outs, boxes[fname],
                             C.RESULTS_DIR / "figures" / f"enhancement_{fname.replace('.jpg', '')}.png")
 
-    # ---- Tabloları yaz ----
+    # ---- Write the tables ----
     keys = ["file", "category", "condition", "image_brightness", "face_brightness",
             "face_contrast_std", "face_saturated_pct", "face_crushed_pct", "enhance_ms"]
     with open(C.RESULTS_DIR / "tables" / "enhancement_per_image.csv", "w", newline="", encoding="utf-8") as f:
@@ -146,17 +146,17 @@ def main():
         for r in he_rows:
             w.writerow({k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()})
 
-    # ---- Ekrana kısa özet ----
-    print(f"{len(files)} görsel işlendi -> {C.ENHANCED_DIR}")
-    print("\nKategori x koşul (yüz parlaklığı ort. [min–max] | kontrast std | doygun % | gömülen %)")
+    # ---- Short summary on screen ----
+    print(f"{len(files)} images processed -> {C.ENHANCED_DIR}")
+    print("\nCategory x condition (face brightness mean [min-max] | contrast std | clipped % | crushed %)")
     for s in summary:
         print(f"  {s['category']:6s} {s['condition']:5s}: {s['face_brightness_mean']:6.1f} "
               f"[{s['face_brightness_min']:.0f}–{s['face_brightness_max']:.0f}] | std {s['face_contrast_std_mean']:5.1f} "
-              f"| doygun {s['face_saturated_pct_mean']:5.2f} | gömülen {s['face_crushed_pct_mean']:5.2f}")
+              f"| clipped {s['face_saturated_pct_mean']:5.2f} | crushed {s['face_crushed_pct_mean']:5.2f}")
     worst = max(he_rows, key=lambda r: r["mean_abs_diff"])
-    print(f"\nHE doğrulama: tüm görsellerde ort. mutlak fark <= {worst['mean_abs_diff']:.4f} "
-          f"(en kötü: {worst['file']}, max fark {worst['max_abs_diff']}), "
-          f"birebir aynı piksel oranı min %{min(r['identical_pixels_pct'] for r in he_rows):.2f}")
+    print(f"\nHE validation: mean abs. difference <= {worst['mean_abs_diff']:.4f} on all images "
+          f"(worst: {worst['file']}, max diff {worst['max_abs_diff']}), "
+          f"identical pixels min {min(r['identical_pixels_pct'] for r in he_rows):.2f}%")
 
 
 if __name__ == "__main__":
