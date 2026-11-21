@@ -1,0 +1,785 @@
+{
+  "_meta": {
+    "detector": "haar",
+    "condition": "he",
+    "params": {
+      "model": "haarcascade_frontalface_default.xml",
+      "scaleFactor": 1.1,
+      "minNeighbors": 5,
+      "minSize": [
+        24,
+        24
+      ],
+      "opencv": "4.10.0"
+    },
+    "machine": {
+      "platform": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+      "python": "3.14.3"
+    },
+    "warmup_runs": 1,
+    "time_definition": "BGR image in memory -> final boxes (no disk I/O, no drawing)"
+  },
+  "low_01.jpg": {
+    "image_path": "data\\enhanced\\he\\low_01.jpg",
+    "num_faces": 4,
+    "time_ms": 130.17,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          295,
+          447,
+          377,
+          529
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          458,
+          723,
+          587,
+          852
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          290,
+          667,
+          418,
+          795
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          118,
+          740,
+          248,
+          870
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "low_02.jpg": {
+    "image_path": "data\\enhanced\\he\\low_02.jpg",
+    "num_faces": 4,
+    "time_ms": 178.18,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          183,
+          470,
+          536,
+          823
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          568,
+          496,
+          988,
+          916
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          50,
+          1194,
+          112,
+          1256
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          404,
+          1226,
+          455,
+          1277
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "low_03.jpg": {
+    "image_path": "data\\enhanced\\he\\low_03.jpg",
+    "num_faces": 5,
+    "time_ms": 190.99,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          566,
+          443,
+          957,
+          834
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          164,
+          438,
+          619,
+          893
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          748,
+          1362,
+          855,
+          1469
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          395,
+          215,
+          444,
+          264
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          59,
+          109,
+          112,
+          162
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "low_04.jpg": {
+    "image_path": "data\\enhanced\\he\\low_04.jpg",
+    "num_faces": 3,
+    "time_ms": 82.96,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          377,
+          597,
+          468,
+          688
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          308,
+          716,
+          391,
+          799
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          433,
+          689,
+          532,
+          788
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "low_05.jpg": {
+    "image_path": "data\\enhanced\\he\\low_05.jpg",
+    "num_faces": 3,
+    "time_ms": 211.77,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          187,
+          1219,
+          213,
+          1245
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          646,
+          424,
+          1050,
+          828
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          230,
+          684,
+          480,
+          934
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_01.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_01.jpg",
+    "num_faces": 5,
+    "time_ms": 135.77,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          919,
+          1512,
+          980,
+          1573
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          133,
+          644,
+          399,
+          910
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          800,
+          633,
+          1196,
+          1029
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          382,
+          734,
+          595,
+          947
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          95,
+          1106,
+          186,
+          1197
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_02.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_02.jpg",
+    "num_faces": 4,
+    "time_ms": 148.43,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          284,
+          416,
+          783,
+          915
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          703,
+          399,
+          1211,
+          907
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          1462,
+          127,
+          1529,
+          194
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          782,
+          1030,
+          871,
+          1119
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_03.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_03.jpg",
+    "num_faces": 3,
+    "time_ms": 127.63,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          1470,
+          527,
+          1562,
+          619
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          1129,
+          512,
+          1371,
+          754
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          826,
+          496,
+          1071,
+          741
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_04.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_04.jpg",
+    "num_faces": 3,
+    "time_ms": 90.33,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          195,
+          182,
+          630,
+          617
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          870,
+          349,
+          1159,
+          638
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          604,
+          365,
+          892,
+          653
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_05.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_05.jpg",
+    "num_faces": 5,
+    "time_ms": 142.82,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          835,
+          230,
+          1004,
+          399
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          614,
+          168,
+          816,
+          370
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          384,
+          174,
+          627,
+          417
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          851,
+          582,
+          881,
+          612
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          432,
+          722,
+          532,
+          822
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_06.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_06.jpg",
+    "num_faces": 1,
+    "time_ms": 121.01,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          375,
+          293,
+          820,
+          738
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_07.jpg": {
+    "image_path": "data\\enhanced\\he\\normal_07.jpg",
+    "num_faces": 8,
+    "time_ms": 112.4,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          689,
+          546,
+          830,
+          687
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          190,
+          542,
+          386,
+          738
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          857,
+          566,
+          1077,
+          786
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          633,
+          947,
+          702,
+          1016
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          629,
+          1114,
+          693,
+          1178
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          187,
+          953,
+          312,
+          1078
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          513,
+          625,
+          652,
+          764
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          849,
+          630,
+          903,
+          684
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_01.jpg": {
+    "image_path": "data\\enhanced\\he\\small_01.jpg",
+    "num_faces": 0,
+    "time_ms": 104.15,
+    "detections": []
+  },
+  "small_02.jpg": {
+    "image_path": "data\\enhanced\\he\\small_02.jpg",
+    "num_faces": 3,
+    "time_ms": 292.67,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          537,
+          744,
+          596,
+          803
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          591,
+          762,
+          651,
+          822
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          332,
+          94,
+          392,
+          154
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_03.jpg": {
+    "image_path": "data\\enhanced\\he\\small_03.jpg",
+    "num_faces": 4,
+    "time_ms": 217.62,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          589,
+          851,
+          639,
+          901
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          618,
+          853,
+          666,
+          901
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          790,
+          203,
+          872,
+          285
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          331,
+          1016,
+          534,
+          1219
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_04.jpg": {
+    "image_path": "data\\enhanced\\he\\small_04.jpg",
+    "num_faces": 2,
+    "time_ms": 148.7,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          654,
+          636,
+          688,
+          670
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          801,
+          652,
+          836,
+          687
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_05.jpg": {
+    "image_path": "data\\enhanced\\he\\small_05.jpg",
+    "num_faces": 6,
+    "time_ms": 243.62,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          610,
+          743,
+          663,
+          796
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          873,
+          500,
+          963,
+          590
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          548,
+          155,
+          615,
+          222
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          817,
+          488,
+          853,
+          524
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          604,
+          506,
+          638,
+          540
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          406,
+          496,
+          451,
+          541
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_06.jpg": {
+    "image_path": "data\\enhanced\\he\\small_06.jpg",
+    "num_faces": 5,
+    "time_ms": 203.82,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          646,
+          686,
+          707,
+          747
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          394,
+          697,
+          453,
+          756
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          513,
+          705,
+          572,
+          764
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          689,
+          767,
+          744,
+          822
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          22,
+          875,
+          134,
+          987
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_07.jpg": {
+    "image_path": "data\\enhanced\\he\\small_07.jpg",
+    "num_faces": 2,
+    "time_ms": 114.38,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          601,
+          694,
+          648,
+          741
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          532,
+          714,
+          581,
+          763
+        ],
+        "confidence": 1.0
+      }
+    ]
+  }
+}

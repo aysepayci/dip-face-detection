@@ -1,0 +1,822 @@
+{
+  "_meta": {
+    "detector": "haar",
+    "condition": "clahe",
+    "params": {
+      "model": "haarcascade_frontalface_default.xml",
+      "scaleFactor": 1.1,
+      "minNeighbors": 5,
+      "minSize": [
+        24,
+        24
+      ],
+      "opencv": "4.10.0"
+    },
+    "machine": {
+      "platform": "Windows-11-10.0.26200-SP0",
+      "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+      "python": "3.14.3"
+    },
+    "warmup_runs": 1,
+    "time_definition": "BGR image in memory -> final boxes (no disk I/O, no drawing)"
+  },
+  "low_01.jpg": {
+    "image_path": "data\\enhanced\\clahe\\low_01.jpg",
+    "num_faces": 4,
+    "time_ms": 58.57,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          296,
+          447,
+          375,
+          526
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          292,
+          668,
+          418,
+          794
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          458,
+          723,
+          585,
+          850
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          117,
+          740,
+          248,
+          871
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "low_02.jpg": {
+    "image_path": "data\\enhanced\\clahe\\low_02.jpg",
+    "num_faces": 2,
+    "time_ms": 76.69,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          178,
+          462,
+          548,
+          832
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          564,
+          495,
+          984,
+          915
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "low_03.jpg": {
+    "image_path": "data\\enhanced\\clahe\\low_03.jpg",
+    "num_faces": 3,
+    "time_ms": 79.83,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          148,
+          427,
+          632,
+          911
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          565,
+          438,
+          968,
+          841
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          684,
+          750,
+          941,
+          1007
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "low_04.jpg": {
+    "image_path": "data\\enhanced\\clahe\\low_04.jpg",
+    "num_faces": 3,
+    "time_ms": 74.06,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          307,
+          715,
+          392,
+          800
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          435,
+          689,
+          534,
+          788
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          375,
+          596,
+          467,
+          688
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "low_05.jpg": {
+    "image_path": "data\\enhanced\\clahe\\low_05.jpg",
+    "num_faces": 2,
+    "time_ms": 98.08,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          630,
+          407,
+          1063,
+          840
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          225,
+          679,
+          484,
+          938
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_01.jpg": {
+    "image_path": "data\\enhanced\\clahe\\normal_01.jpg",
+    "num_faces": 6,
+    "time_ms": 150.21,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          919,
+          1509,
+          980,
+          1570
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          780,
+          615,
+          1200,
+          1035
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          128,
+          639,
+          405,
+          916
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          381,
+          732,
+          597,
+          948
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          372,
+          1196,
+          479,
+          1303
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          95,
+          1107,
+          185,
+          1197
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_02.jpg": {
+    "image_path": "data\\enhanced\\clahe\\normal_02.jpg",
+    "num_faces": 4,
+    "time_ms": 167.33,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          700,
+          402,
+          1193,
+          895
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          285,
+          414,
+          784,
+          913
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          210,
+          216,
+          282,
+          288
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          776,
+          1023,
+          873,
+          1120
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_03.jpg": {
+    "image_path": "data\\enhanced\\clahe\\normal_03.jpg",
+    "num_faces": 4,
+    "time_ms": 121.62,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          987,
+          773,
+          1038,
+          824
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          1124,
+          510,
+          1376,
+          762
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          86,
+          152,
+          153,
+          219
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          1002,
+          620,
+          1127,
+          745
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_04.jpg": {
+    "image_path": "data\\enhanced\\clahe\\normal_04.jpg",
+    "num_faces": 3,
+    "time_ms": 102.68,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          185,
+          173,
+          638,
+          626
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          878,
+          364,
+          1152,
+          638
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          606,
+          371,
+          885,
+          650
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_05.jpg": {
+    "image_path": "data\\enhanced\\clahe\\normal_05.jpg",
+    "num_faces": 5,
+    "time_ms": 167.79,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          837,
+          232,
+          1000,
+          395
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          619,
+          168,
+          819,
+          368
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          386,
+          174,
+          627,
+          415
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          15,
+          176,
+          435,
+          596
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          433,
+          725,
+          530,
+          822
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_06.jpg": {
+    "image_path": "data\\enhanced\\clahe\\normal_06.jpg",
+    "num_faces": 3,
+    "time_ms": 122.95,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          1242,
+          103,
+          1292,
+          153
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          372,
+          293,
+          818,
+          739
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          953,
+          274,
+          1373,
+          694
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "normal_07.jpg": {
+    "image_path": "data\\enhanced\\clahe\\normal_07.jpg",
+    "num_faces": 8,
+    "time_ms": 125.81,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          689,
+          547,
+          828,
+          686
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          188,
+          540,
+          389,
+          741
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          627,
+          1112,
+          694,
+          1179
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          853,
+          565,
+          1081,
+          793
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          634,
+          948,
+          701,
+          1015
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          512,
+          625,
+          651,
+          764
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          1062,
+          903,
+          1167,
+          1008
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          848,
+          628,
+          905,
+          685
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_01.jpg": {
+    "image_path": "data\\enhanced\\clahe\\small_01.jpg",
+    "num_faces": 5,
+    "time_ms": 105.42,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          500,
+          934,
+          529,
+          963
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          588,
+          929,
+          619,
+          960
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          547,
+          919,
+          576,
+          948
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          368,
+          1520,
+          434,
+          1586
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          880,
+          1356,
+          963,
+          1439
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_02.jpg": {
+    "image_path": "data\\enhanced\\clahe\\small_02.jpg",
+    "num_faces": 6,
+    "time_ms": 314.04,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          537,
+          743,
+          597,
+          803
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          591,
+          762,
+          651,
+          822
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          105,
+          665,
+          167,
+          727
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          498,
+          566,
+          553,
+          621
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          331,
+          93,
+          394,
+          156
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          308,
+          358,
+          426,
+          476
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_03.jpg": {
+    "image_path": "data\\enhanced\\clahe\\small_03.jpg",
+    "num_faces": 3,
+    "time_ms": 209.84,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          588,
+          850,
+          638,
+          900
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          618,
+          853,
+          665,
+          900
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          791,
+          204,
+          871,
+          284
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_04.jpg": {
+    "image_path": "data\\enhanced\\clahe\\small_04.jpg",
+    "num_faces": 3,
+    "time_ms": 144.61,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          654,
+          636,
+          688,
+          670
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          1112,
+          840,
+          1149,
+          877
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          800,
+          652,
+          836,
+          688
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_05.jpg": {
+    "image_path": "data\\enhanced\\clahe\\small_05.jpg",
+    "num_faces": 4,
+    "time_ms": 243.95,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          549,
+          157,
+          613,
+          221
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          602,
+          505,
+          637,
+          540
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          408,
+          497,
+          451,
+          540
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          885,
+          225,
+          976,
+          316
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_06.jpg": {
+    "image_path": "data\\enhanced\\clahe\\small_06.jpg",
+    "num_faces": 4,
+    "time_ms": 210.59,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          647,
+          687,
+          706,
+          746
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          394,
+          696,
+          453,
+          755
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          513,
+          705,
+          572,
+          764
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          688,
+          766,
+          745,
+          823
+        ],
+        "confidence": 1.0
+      }
+    ]
+  },
+  "small_07.jpg": {
+    "image_path": "data\\enhanced\\clahe\\small_07.jpg",
+    "num_faces": 2,
+    "time_ms": 126.9,
+    "detections": [
+      {
+        "bbox_xyxy": [
+          604,
+          697,
+          646,
+          739
+        ],
+        "confidence": 1.0
+      },
+      {
+        "bbox_xyxy": [
+          532,
+          715,
+          579,
+          762
+        ],
+        "confidence": 1.0
+      }
+    ]
+  }
+}

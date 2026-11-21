@@ -1,5 +1,7 @@
-opencv-python==4.10.0.84
-ultralytics
-numpy
-pandas
-matplotlib
+# Tested with Python 3.14.3 on Windows 11 (CPU only)
+opencv-python==4.10.0.84   # 4.x on purpose: in OpenCV 5.x the Haar cascades moved to contrib
+ultralytics==8.4.215
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.5.5
+matplotlib==3.11.2
