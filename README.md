@@ -9,11 +9,12 @@ Report: `docs/DIP_Face_Detection_Report.docx`
 
 ## Group members
 
-| Student No | Name | Main contribution |
+| Student No | Name |
 |---|---|---|
-| [ ] | [ ] | [ ] |
-| [ ] | Ayşe Paycı | [ ] |
-| [ ] | [ ] | [ ] |
+| 221015023 | Dilara Köseoğlu
+| 221015045 | Sevdenur Sadıç
+| 221015051 | Ayşe Paycı 
+
 
 ## Folder structure
 
@@ -38,7 +39,9 @@ src/
   detect.py          step 2: 2 detectors x 4 conditions
   evaluate.py        step 3: IoU matching, P/R/F1, MAE, tables and figures
   report_figures.py  step 4: figures used in the report
-  demo.py            live demo on a new image
+  demo.py            live demo on new image(s), terminal
+  app.py             live demo, simple web interface (Gradio, runs locally)
+  live_eval.py       shared code of demo.py and app.py (labels, IoU matching, summary)
 results/
   boxes/             detections per run (JSON, incl. parameters, versions, machine in "_meta")
   tables/            metric tables (CSV)
@@ -124,10 +127,19 @@ python src/demo.py path/to/image.jpg                 # 2 x 4 grid: Haar/YOLO x r
 python src/demo.py path/to/image.jpg --gt 4          # with the real face count -> counting error
 python src/demo.py path/to/folder                    # every image in a folder
 python src/demo.py image.jpg --yolo-conf 0.5 --haar-min-neighbors 3 --haar-min-size 40 40
+python src/demo.py path/to/folder --labels labels.csv  # with ground-truth boxes -> TP/FP/FN, P/R/F1, MAE
+python src/app.py                                    # same, in the browser (http://127.0.0.1:7860)
 ```
 
 The image goes through exactly the same pipeline as the dataset (resize -> enhancement -> detectors with the
 settings of `config.py`). Parameter options change the value only for that run. Outputs: `results/demo/`.
+
+Ground truth for new images (`--labels`, or the "Multiple images" tab of `app.py`): a makesense.ai CSV in the
+same format as `data/annotation.csv`, or YOLO `.txt` files (one per image). Boxes are scaled to the resized
+image automatically and matched with IoU >= 0.50 exactly as in `evaluate.py`; with several images a summary
+table (one row per detector x condition: TP, FP, FN, precision, recall, F1, MAE, mean time) is printed and
+saved to `results/demo/summary.csv`. Without labels only counts and times are reported; in the "Single image"
+tab of `app.py` the numbered boxes can be checked by eye (manual verification, not IoU-based).
 
 ## Main results
 

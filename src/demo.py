@@ -4,30 +4,36 @@ Pipeline (exactly the same code and settings as the experiments):
   read -> resize (long side <= 1600 px) -> 4 conditions (raw, bc, he, clahe)
        -> Haar + YOLO on each -> face count + time -> 2 x 4 result grid
 
-The new image has no ground-truth boxes, so only counts are reported. If you know the
-real number of faces, pass it with --gt to also get the counting error |GT - predicted|.
+Without ground truth only counts and times are reported. Two ways to add ground truth:
+  --gt N          the real number of faces (one image) -> counting error |GT - predicted|
+  --labels FILE   ground-truth boxes (makesense CSV like data/annotation.csv, or a folder of
+                  YOLO .txt files) -> full evaluation with IoU >= 0.50 matching, exactly as in
+                  the experiments: TP / FP / FN, precision, recall, F1, MAE, mean time.
+                  Boxes are drawn green = TP, red = FP, blue = missed face (FN).
+With several images a summary table (one row per detector x condition) is printed at the end.
 
 Usage (from the repository root):
   python src/demo.py path/to/image.jpg
   python src/demo.py path/to/image.jpg --gt 4
   python src/demo.py path/to/folder                    # every image in the folder
+  python src/demo.py path/to/folder --labels labels.csv  # with ground-truth boxes
   python src/demo.py image.jpg --yolo-conf 0.5         # change a parameter for this run only
   python src/demo.py image.jpg --haar-min-neighbors 3 --haar-min-size 40 40
   python src/demo.py image.jpg --no-show               # only save, do not open a window
 
-Outputs: results/demo/<image>_grid.jpg  and  results/demo/<image>_results.csv
+Outputs: results/demo/<image>_grid.jpg, results/demo/<image>_results.csv,
+         results/demo/summary.csv and results/demo/per_image.csv
 """
 import argparse
-import csv
 from pathlib import Path
 
 import cv2
 import numpy as np
 
 import config as C
-from detectors import make_detector, warmup
-from enhance import enhance
-from preprocess import resize_max_side
+from detectors import make_detector
+from live_eval import (PER_IMAGE_COLUMNS, SUMMARY_COLUMNS, evaluate_images, load_labels, print_summary,
+                       summarize, write_csv)
 
 OUT_DIR = C.RESULTS_DIR / "demo"
 TILE_H = 520
@@ -37,6 +43,8 @@ def parse_args():
     ap = argparse.ArgumentParser(description="Run Haar + YOLO on a new image under all 4 conditions")
     ap.add_argument("source", type=Path, help="Image file or folder of images")
     ap.add_argument("--gt", type=int, help="Real number of faces (optional, for the counting error)")
+    ap.add_argument("--labels", nargs="+", type=Path,
+                    help="Ground-truth boxes: makesense CSV, or a folder / files of YOLO .txt labels")
     ap.add_argument("--detector", nargs="+", default=C.DETECTORS, choices=C.DETECTORS)
     ap.add_argument("--condition", nargs="+", default=C.CONDITIONS, choices=C.CONDITIONS)
     ap.add_argument("--no-show", action="store_true", help="Do not open a window")
@@ -79,47 +87,45 @@ def main():
     files = C.list_images(args.source) if args.source.is_dir() else [args.source]
     if not files:
         raise SystemExit(f"No image found: {args.source}")
+    labels = load_labels(args.labels) if args.labels else None
+    if labels is not None and args.gt is not None:
+        print("Note: --labels given, --gt is ignored (GT count = number of label boxes).")
     ov = overrides(args)
     detectors = {name: make_detector(name, **ov[name]) for name in args.detector}
     for name, det in detectors.items():
         changed = f"  <-- CHANGED: {ov[name]}" if ov[name] else ""
         print(f"{name}: {det.params()}{changed}")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    gt_count = None if labels is not None else args.gt
 
+    all_rows = []
     for path in files:
-        original = cv2.imread(str(path))
-        if original is None:
+        tiles = {}
+
+        def on_tile(p, row, vis):
+            n_gt = row["n_gt"]
+            first = f"faces: {row['n_pred']}" + (f"  (GT {n_gt}, err {row['abs_count_error']})" if n_gt != "" else "")
+            lines = [first]
+            if row["TP"] != "":
+                lines.append(f"TP {row['TP']}  FP {row['FP']}  FN {row['FN']}")
+            lines.append(f"time: {row['time_ms']:.0f} ms")
+            tiles.setdefault(row["detector"], []).append(
+                tile(vis, [], f"{row['detector'].upper()} - {row['condition']}", lines))
+            extra = f" | TP {row['TP']} FP {row['FP']} FN {row['FN']}" if row["TP"] != "" else ""
+            err = f" | error {row['abs_count_error']}" if row["abs_count_error"] != "" else ""
+            print(f"  {row['detector']:5s} {row['condition']:6s} faces {row['n_pred']:2d}{err}{extra}"
+                  f" | {row['time_ms']:6.1f} ms")
+
+        print(f"\n=== {path.name}")
+        rows, _, skipped = evaluate_images([path], detectors, labels, gt_count, args.condition, on_tile)
+        if skipped:
             print(f"Could not read {path}, skipped")
             continue
-        img = resize_max_side(original)
-        print(f"\n=== {path.name} | original {original.shape[1]}x{original.shape[0]} -> "
-              f"{img.shape[1]}x{img.shape[0]} | GT: {args.gt if args.gt is not None else 'unknown'}")
-        for det in detectors.values():
-            warmup(det, img)
-
-        rows, grid = [], []
-        for name, det in detectors.items():
-            tiles = []
-            for cond in args.condition:
-                im = enhance(img, cond)
-                dets, ms, _ = det.detect(im)
-                err = abs(args.gt - len(dets)) if args.gt is not None else ""
-                rows.append({"image": path.name, "detector": name, "condition": cond,
-                             "faces": len(dets), "abs_count_error": err, "time_ms": round(ms, 1)})
-                lines = [f"faces: {len(dets)}" + (f"  (GT {args.gt}, err {err})" if args.gt is not None else ""),
-                         f"time: {ms:.0f} ms"]
-                tiles.append(tile(im, dets, f"{name.upper()} - {cond}", lines))
-                print(f"  {name:5s} {cond:6s} faces {len(dets):2d}" + (f" | error {err}" if err != "" else "")
-                      + f" | {ms:6.1f} ms")
-            grid.append(np.hstack(tiles))
-        grid = np.vstack(grid)
-
+        all_rows += rows
+        grid = np.vstack([np.hstack(t) for t in tiles.values()])
         out_img = OUT_DIR / f"{path.stem}_grid.jpg"
         cv2.imwrite(str(out_img), grid)
-        with open(OUT_DIR / f"{path.stem}_results.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=list(rows[0]))
-            w.writeheader()
-            w.writerows(rows)
+        write_csv(OUT_DIR / f"{path.stem}_results.csv", rows, PER_IMAGE_COLUMNS)
         print(f"  -> {out_img.relative_to(C.ROOT)}")
 
         if not args.no_show:
@@ -131,6 +137,18 @@ def main():
             cv2.destroyAllWindows()
             if key == ord("q"):
                 break
+
+    if not all_rows:
+        return
+    summary = summarize(all_rows)
+    n_img = len({r["image"] for r in all_rows})
+    title = "with ground-truth boxes, IoU >= %.2f" % C.IOU_THRESHOLD if labels is not None else (
+        "counts only" + (" + GT count" if gt_count is not None else ""))
+    print(f"\nSUMMARY over {n_img} image(s) ({title})")
+    print_summary(summary)
+    write_csv(OUT_DIR / "summary.csv", list(summary.values()), SUMMARY_COLUMNS)
+    write_csv(OUT_DIR / "per_image.csv", all_rows, PER_IMAGE_COLUMNS)
+    print(f"  -> {(OUT_DIR / 'summary.csv').relative_to(C.ROOT)}, {(OUT_DIR / 'per_image.csv').relative_to(C.ROOT)}")
 
 
 if __name__ == "__main__":
