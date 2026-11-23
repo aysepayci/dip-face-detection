@@ -9,11 +9,11 @@ Report: `docs/DIP_Face_Detection_Report.docx`
 
 ## Group members
 
-| Student No | Name |
-|---|---|---|
-| 221015023 | Dilara Köseoğlu
-| 221015045 | Sevdenur Sadıç
-| 221015051 | Ayşe Paycı 
+| Student number | Name Surname |
+| :--- | :--- |
+| `221015023` | Dilara Köseoğlu |
+| `221015045` | Sevdenur Sadıç |
+| `221015051` | Ayşe Paycı |
 
 
 ## Folder structure
@@ -160,7 +160,4 @@ is YOLO's worst condition. Details: report, Section 5.
 
 ## Use of AI
 
-The AI assistant Claude (Anthropic) was used for: reviewing candidate photos, model/tool selection, computing the
-image statistics, writing the enhancement code, restructuring the detection/evaluation/demo code, and drafting and
-translating the report. [Edit: which parts the group wrote, ran and checked.] The group is responsible for the
-code and can explain every part of it.
+In this project, the AI assistants Claude (Anthropic) and Gemini were used to support reviewing candidate photos and identifying unsuitable ones, drafting and refining image-processing and evaluation code templates, and writing the report. Capturing the photos and compiling them into the dataset, researching model and tool choices, annotating faces, implementing and verifying the image-processing algorithms, running all experiments on our own computers, and checking the results were carried out by the group members. 
